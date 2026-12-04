@@ -1,7 +1,11 @@
 <odoo>
     <template id="bakeslane_login_layout" inherit_id="web.login_layout" name="Bakeslane Login Layout">
         <xpath expr="//div[hasclass('card-body')]/div[img][1]" position="replace">
-            <div class="text-center pb-3 border-bottom mb-4"><h1>BAKESLANE</h1><p>Masuk ke akun Anda</p></div>
+            <div class="text-center pb-3 border-bottom mb-4">
+                <img src="/bakeslane_access/static/src/image/logo.jpg" alt="Bakeslane - Toko makanan penutup"
+                     style="width:100%; height:150px; object-fit:cover; object-position:center; border-radius:.5rem;"/>
+                <p class="mt-3 mb-0">Masuk ke akun Anda</p>
+            </div>
         </xpath>
         <xpath expr="//div[hasclass('card-body')]/div[hasclass('border-top')]" position="replace"/>
     </template>

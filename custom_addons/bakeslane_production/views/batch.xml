@@ -1,14 +1,16 @@
 <odoo>
   <record id="view_batch_list" model="ir.ui.view">
     <field name="name">bakeslane.batch.list</field><field name="model">bakeslane.batch.produksi</field>
-    <field name="arch" type="xml"><tree string="Batch Produksi" decoration-success="status == 'posted'">
+    <field name="arch" type="xml">
+<tree string="Batch Produksi" decoration-success="status == 'posted'">
       <field name="kode"/><field name="waktu_mulai"/><field name="item_id"/><field name="resep_id"/>
       <field name="total_hasil"/><field name="lolos_awal"/><field name="gagal_awal"/><field name="reject_label"/><field name="status"/>
     </tree></field>
   </record>
   <record id="view_batch_form" model="ir.ui.view">
     <field name="name">bakeslane.batch.form</field><field name="model">bakeslane.batch.produksi</field>
-    <field name="arch" type="xml"><form string="Pencatatan Batch Produksi">
+    <field name="arch" type="xml">
+<form string="Pencatatan Batch Produksi">
       <header><button name="action_isi_bahan" type="object" string="Isi Bahan dari Resep" invisible="status != 'draft'"/>
         <button name="action_bukukan" type="object" string="Bukukan Batch" class="oe_highlight" invisible="status != 'draft'" confirm="Bukukan pemakaian aktual dan hasil produksi? Transaksi yang dibukukan tidak dapat diedit."/>
         <field name="status" readonly="1"/></header>
@@ -39,7 +41,8 @@
     </form></field>
   </record>
   <record id="view_batch_search" model="ir.ui.view"><field name="name">bakeslane.batch.search</field><field name="model">bakeslane.batch.produksi</field>
-    <field name="arch" type="xml"><search><field name="kode"/><field name="item_id"/><field name="resep_id"/><field name="waktu_mulai"/><field name="status"/>
+    <field name="arch" type="xml">
+<search><field name="kode"/><field name="item_id"/><field name="resep_id"/><field name="waktu_mulai"/><field name="status"/>
       <filter name="draft" string="Draft" domain="[('status', '=', 'draft')]"/><filter name="posted" string="Dibukukan" domain="[('status', '=', 'posted')]"/>
       <filter name="periode" string="Periode Produksi" date="waktu_mulai"/><filter name="valid" string="Valid untuk Perencanaan" domain="[('data_lengkap', '=', True)]"/>
       <separator/><filter name="produk" string="Produk" context="{'group_by':'item_id'}"/></search></field>
