@@ -1,0 +1,19 @@
+<odoo>
+    <!-- KW-8: Owner/Admin membaca catatan sistem jenis milik analytics (hasil evaluasi dan status impor).
+         Catatan: Owner baru dapat membukanya setelah guard bakeslane_audit dibatasi ke jenis='audit' (G-02). -->
+    <record id="rule_catatan_analytics_owner" model="ir.rule">
+        <field name="name">Catatan analytics Owner</field>
+        <field name="model_id" ref="bakeslane_contracts.model_bakeslane_catatan_sistem"/>
+        <field name="groups" eval="[(4, ref('bakeslane_contracts.group_owner'))]"/>
+        <field name="domain_force">[('jenis', 'in', ('evaluasi_ramalan', 'impor_ulasan'))]</field>
+    </record>
+    <record id="rule_catatan_analytics_admin" model="ir.rule">
+        <field name="name">Catatan analytics Admin</field>
+        <field name="model_id" ref="bakeslane_contracts.model_bakeslane_catatan_sistem"/>
+        <field name="groups" eval="[(4, ref('bakeslane_contracts.group_admin'))]"/>
+        <field name="domain_force">[('jenis', 'in', ('evaluasi_ramalan', 'impor_ulasan'))]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

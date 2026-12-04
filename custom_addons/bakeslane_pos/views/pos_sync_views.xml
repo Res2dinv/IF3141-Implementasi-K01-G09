@@ -1,0 +1,496 @@
+<odoo>
+    <record id="view_pos_import_wizard_form" model="ir.ui.view">
+        <field name="name">bakeslane.pos.import.wizard.form</field>
+        <field name="model">bakeslane.pos.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Impor dan Sinkronisasi Data POS">
+                <group>
+                    <group>
+                        <field name="sumber_id" options="{'no_create': True}"/>
+                        <field name="format_berkas"/>
+                        <field name="berkas" filename="nama_berkas"/>
+                        <field name="nama_berkas"/>
+                    </group>
+                    <group>
+                        <field name="cutoff"/>
+                        <field name="terapkan_dan_rekonsiliasi"/>
+                    </group>
+                </group>
+                <group string="Data Transaksi Langsung (Opsional jika tidak mengunggah berkas)">
+                    <field name="json_teks" nolabel="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_proses" type="object" string="Proses Impor &amp; Sinkronisasi" class="oe_highlight"/>
+                    <button string="Batal" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pos_import_wizard" model="ir.actions.act_window">
+        <field name="name">Impor Data POS</field>
+        <field name="res_model">bakeslane.pos.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_pos_sync_list" model="ir.ui.view">
+        <field name="name">bakeslane.pos.sync.list</field>
+        <field name="model">bakeslane.catatan.sistem</field>
+        <field name="arch" type="xml">
+            <tree string="Riwayat Sinkronisasi &amp; Impor POS" create="false" edit="false" delete="false" decoration-success="status == 'success'" decoration-warning="status == 'partial'" decoration-danger="status in ('failed', 'failure')">
+                <field name="mulai"/>
+                <field name="kode_sinkron"/>
+                <field name="sumber_integrasi_id"/>
+                <field name="nama_berkas"/>
+                <field name="jumlah_sukses"/>
+                <field name="jumlah_gagal"/>
+                <field name="jumlah_belum_terpetakan"/>
+                <field name="pengguna_id"/>
+                <field name="status" column_invisible="1"/>
+                <field name="status_sync_label"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_pos_sync_form" model="ir.ui.view">
+        <field name="name">bakeslane.pos.sync.form</field>
+        <field name="model">bakeslane.catatan.sistem</field>
+        <field name="arch" type="xml">
+            <form string="Detail Sinkronisasi &amp; Impor POS" create="false" edit="false" delete="false">
+                <header>
+                    <button name="%(action_pos_import_wizard)d" type="action" string="Impor Data POS" class="oe_highlight" groups="bakeslane_contracts.group_admin"/>
+                    <field name="status_sync_label"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="kode_sinkron"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sumber_integrasi_id"/>
+                            <field name="jenis"/>
+                            <field name="status"/>
+                            <field name="status_sync_label"/>
+                            <field name="nama_berkas"/>
+                            <field name="pengguna_id"/>
+                        </group>
+                        <group>
+                            <field name="mulai"/>
+                            <field name="selesai"/>
+                            <field name="cutoff"/>
+                            <field name="jumlah_sukses"/>
+                            <field name="jumlah_gagal"/>
+                            <field name="jumlah_duplikat"/>
+                            <field name="jumlah_belum_terpetakan"/>
+                        </group>
+                    </group>
+                    <group string="Ringkasan Gagal &amp; SKU Belum Terpetakan">
+                        <field name="ringkasan_gagal" nolabel="1" colspan="2"/>
+                    </group>
+                    <notebook>
+                        <page string="Payload Sinkronisasi">
+                            <field name="payload" readonly="1" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pos_sync_search" model="ir.ui.view">
+        <field name="name">bakeslane.pos.sync.search</field>
+        <field name="model">bakeslane.catatan.sistem</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="sumber_integrasi_id"/>
+                <field name="pengguna_id"/>
+                <field name="jenis"/>
+                <field name="status"/>
+                <field name="mulai"/>
+                <field name="cutoff"/>
+                <filter name="sync_only" string="Sinkronisasi" domain="[('jenis', '=', 'pos_sync')]"/>
+                <filter name="import_only" string="Impor Manual" domain="[('jenis', '=', 'pos_import')]"/>
+                <separator/>
+                <filter name="status_success" string="Berhasil" domain="[('status', '=', 'success')]"/>
+                <filter name="status_partial" string="Sebagian Berhasil" domain="[('status', '=', 'partial')]"/>
+                <filter name="status_failed" string="Gagal" domain="[('status', 'in', ('failed', 'failure'))]"/>
+                <filter name="periode_mulai" string="Waktu Mulai" date="mulai"/>
+                <separator/>
+                <filter name="group_sumber" string="Sumber Integrasi" context="{'group_by': 'sumber_integrasi_id'}"/>
+                <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                <filter name="group_jenis" string="Jenis" context="{'group_by': 'jenis'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_sync_history" model="ir.actions.act_window">
+        <field name="name">Riwayat Sinkronisasi &amp; Impor POS</field>
+        <field name="res_model">bakeslane.catatan.sistem</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('jenis', 'in', ('pos_sync', 'pos_import'))]</field>
+        <field name="search_view_id" ref="view_pos_sync_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada riwayat sinkronisasi atau impor data Majoo POS.</p>
+            <p>Gunakan menu Impor Data POS atau tombol Impor pada Konfigurasi Konektor Majoo untuk mengunggah data transaksi.</p>
+        </field>
+    </record>
+
+    <record id="action_pos_sync_history_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_pos_sync_list"/>
+        <field name="act_window_id" ref="action_pos_sync_history"/>
+    </record>
+
+    <record id="action_pos_sync_history_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_pos_sync_form"/>
+        <field name="act_window_id" ref="action_pos_sync_history"/>
+    </record>
+
+    <record id="view_sumber_integrasi_list" model="ir.ui.view">
+        <field name="name">bakeslane.sumber.integrasi.list</field>
+        <field name="model">bakeslane.sumber.integrasi</field>
+        <field name="arch" type="xml">
+            <tree string="Konfigurasi Konektor Majoo">
+                <field name="kode"/>
+                <field name="nama"/>
+                <field name="identitas_outlet"/>
+                <field name="jenis_akses"/>
+                <field name="lokasi_id"/>
+                <field name="endpoint"/>
+                <field name="jadwal_cron"/>
+                <field name="aktif"/>
+                <field name="simulasi_gagal"/>
+                <field name="waktu_sinkron_terakhir"/>
+                <field name="status_sinkron_terakhir"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_sumber_integrasi_form" model="ir.ui.view">
+        <field name="name">bakeslane.sumber.integrasi.form</field>
+        <field name="model">bakeslane.sumber.integrasi</field>
+        <field name="arch" type="xml">
+            <form string="Konfigurasi Konektor Majoo">
+                <header>
+                    <button name="action_sinkronkan_sekarang" type="object" string="Sinkronkan Sekarang" class="oe_highlight" groups="bakeslane_contracts.group_admin"/>
+                    <button name="action_buka_impor" type="object" string="Impor Data POS" groups="bakeslane_contracts.group_admin"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="nama"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="kode"/>
+                            <field name="identitas_outlet"/>
+                            <field name="jenis_akses"/>
+                            <field name="lokasi_id" options="{'no_create': True}"/>
+                            <field name="aktif"/>
+                        </group>
+                        <group>
+                            <field name="endpoint"/>
+                            <field name="jadwal_cron"/>
+                            <field name="konfigurasi_referensi"/>
+                            <field name="simulasi_gagal"/>
+                            <field name="waktu_sinkron_terakhir"/>
+                            <field name="status_sinkron_terakhir"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sumber_integrasi_search" model="ir.ui.view">
+        <field name="name">bakeslane.sumber.integrasi.search</field>
+        <field name="model">bakeslane.sumber.integrasi</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="kode"/>
+                <field name="nama"/>
+                <field name="identitas_outlet"/>
+                <field name="jenis_akses"/>
+                <field name="lokasi_id"/>
+                <filter name="aktif" string="Aktif" domain="[('aktif', '=', True)]"/>
+                <filter name="nonaktif" string="Tidak Aktif" domain="[('aktif', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sumber_integrasi" model="ir.actions.act_window">
+        <field name="name">Konfigurasi Konektor Majoo</field>
+        <field name="res_model">bakeslane.sumber.integrasi</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_sumber_integrasi_search"/>
+    </record>
+
+    <record id="view_produk_sumber_pos_list" model="ir.ui.view">
+        <field name="name">bakeslane.produk.sumber.pos.list</field>
+        <field name="model">bakeslane.produk.sumber.pos</field>
+        <field name="arch" type="xml">
+            <tree string="Pemetaan Produk POS" create="false" edit="false" delete="false" decoration-warning="not item_id" decoration-muted="berlaku_sampai">
+                <field name="sumber_id"/>
+                <field name="id_produk_eksternal"/>
+                <field name="nama_sumber"/>
+                <field name="item_id" options="{'no_create': True}"/>
+                <field name="versi"/>
+                <field name="berlaku_mulai"/>
+                <field name="berlaku_sampai"/>
+                <field name="pengguna_id"/>
+                <button name="action_petakan_item" type="object" string="Petakan Item" groups="bakeslane_contracts.group_admin" invisible="berlaku_sampai"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_produk_sumber_pos_form" model="ir.ui.view">
+        <field name="name">bakeslane.produk.sumber.pos.form</field>
+        <field name="model">bakeslane.produk.sumber.pos</field>
+        <field name="arch" type="xml">
+            <form string="Pemetaan Produk POS" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_petakan_item" type="object" string="Petakan ke Item" class="oe_highlight" groups="bakeslane_contracts.group_admin" invisible="berlaku_sampai"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="sumber_id" readonly="1"/>
+                            <field name="id_produk_eksternal" readonly="1"/>
+                            <field name="nama_sumber" readonly="1"/>
+                            <field name="item_id" domain="[('aktif', '=', True)]" readonly="1" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="versi" readonly="1"/>
+                            <field name="berlaku_mulai" readonly="1"/>
+                            <field name="berlaku_sampai" readonly="1"/>
+                            <field name="waktu_sumber" readonly="1"/>
+                            <field name="pengguna_id" readonly="1"/>
+                            <field name="catatan_sistem_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Data Sumber POS">
+                            <field name="data_sumber" readonly="1" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pos_mapping_wizard_form" model="ir.ui.view">
+        <field name="name">bakeslane.pos.mapping.wizard.form</field>
+        <field name="model">bakeslane.pos.mapping.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Pemetaan Produk POS ke Item Persediaan">
+                <group>
+                    <field name="produk_sumber_id" invisible="1"/>
+                    <field name="sumber_id" readonly="1"/>
+                    <field name="id_produk_eksternal" readonly="1"/>
+                    <field name="nama_sumber" readonly="1"/>
+                    <field name="item_id" required="1" options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="action_simpan" type="object" string="Simpan Pemetaan" class="oe_highlight"/>
+                    <button string="Batal" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_produk_sumber_pos_search" model="ir.ui.view">
+        <field name="name">bakeslane.produk.sumber.pos.search</field>
+        <field name="model">bakeslane.produk.sumber.pos</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="sumber_id"/>
+                <field name="id_produk_eksternal"/>
+                <field name="nama_sumber"/>
+                <field name="item_id"/>
+                <field name="pengguna_id"/>
+                <filter name="unmapped" string="Belum Terpetakan" domain="[('item_id', '=', False), ('berlaku_sampai', '=', False)]"/>
+                <filter name="active_mapping" string="Versi Berlaku" domain="[('berlaku_sampai', '=', False)]"/>
+                <filter name="historical" string="Riwayat Versi" domain="[('berlaku_sampai', '!=', False)]"/>
+                <separator/>
+                <filter name="group_sumber" string="Sumber" context="{'group_by': 'sumber_id'}"/>
+                <filter name="group_item" string="Item Persediaan" context="{'group_by': 'item_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_produk_sumber_pos" model="ir.actions.act_window">
+        <field name="name">Pemetaan Produk POS</field>
+        <field name="res_model">bakeslane.produk.sumber.pos</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_produk_sumber_pos_search"/>
+    </record>
+
+    <record id="view_transaksi_pos_list" model="ir.ui.view">
+        <field name="name">bakeslane.transaksi.pos.list</field>
+        <field name="model">bakeslane.transaksi.pos</field>
+        <field name="arch" type="xml">
+            <tree string="Transaksi POS" create="false" edit="false" delete="false">
+                <field name="id_transaksi_eksternal"/>
+                <field name="sumber_id"/>
+                <field name="revisi_sumber_berlaku_id"/>
+                <field name="revisi_stok_diterapkan_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_transaksi_pos_form" model="ir.ui.view">
+        <field name="name">bakeslane.transaksi.pos.form</field>
+        <field name="model">bakeslane.transaksi.pos</field>
+        <field name="arch" type="xml">
+            <form string="Detail Transaksi POS" create="false" edit="false" delete="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="id_transaksi_eksternal"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sumber_id"/>
+                            <field name="revisi_sumber_berlaku_id"/>
+                        </group>
+                        <group>
+                            <field name="revisi_stok_diterapkan_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Riwayat Revisi Transaksi">
+                            <field name="revisi_ids" readonly="1">
+                                <tree create="false" edit="false" delete="false">
+                                    <field name="nomor_internal"/>
+                                    <field name="waktu_transaksi"/>
+                                    <field name="kanal"/>
+                                    <field name="nilai_transaksi"/>
+                                    <field name="status_sumber"/>
+                                    <field name="status_validasi"/>
+                                    <field name="status_penerapan_stok"/>
+                                    <field name="item_ringkas"/>
+                                    <field name="sudah_terpetakan"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_transaksi_pos_search" model="ir.ui.view">
+        <field name="name">bakeslane.transaksi.pos.search</field>
+        <field name="model">bakeslane.transaksi.pos</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="id_transaksi_eksternal"/>
+                <field name="sumber_id"/>
+                <field name="revisi_sumber_berlaku_id"/>
+                <field name="revisi_stok_diterapkan_id"/>
+                <filter name="unapplied" string="Belum Diterapkan ke Stok" domain="[('revisi_stok_diterapkan_id', '=', False)]"/>
+                <filter name="group_sumber" string="Sumber Integrasi" context="{'group_by': 'sumber_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_revisi_transaksi_pos_list" model="ir.ui.view">
+        <field name="name">bakeslane.revisi.transaksi.pos.list</field>
+        <field name="model">bakeslane.revisi.transaksi.pos</field>
+        <field name="arch" type="xml">
+            <tree string="Revisi Transaksi POS" create="false" edit="false" delete="false">
+                <field name="transaksi_id"/>
+                <field name="nomor_internal"/>
+                <field name="waktu_transaksi"/>
+                <field name="kanal"/>
+                <field name="nilai_transaksi"/>
+                <field name="status_sumber"/>
+                <field name="status_validasi"/>
+                <field name="status_penerapan_stok"/>
+                <field name="item_ringkas"/>
+                <field name="sudah_terpetakan"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_revisi_transaksi_pos_form" model="ir.ui.view">
+        <field name="name">bakeslane.revisi.transaksi.pos.form</field>
+        <field name="model">bakeslane.revisi.transaksi.pos</field>
+        <field name="arch" type="xml">
+            <form string="Detail Revisi Transaksi POS" create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="transaksi_id"/>
+                            <field name="nomor_internal"/>
+                            <field name="versi_sumber"/>
+                            <field name="revisi_sebelumnya_id"/>
+                            <field name="catatan_sistem_id"/>
+                            <field name="hash_isi"/>
+                        </group>
+                        <group>
+                            <field name="waktu_transaksi"/>
+                            <field name="waktu_sumber"/>
+                            <field name="kanal"/>
+                            <field name="nilai_transaksi"/>
+                            <field name="status_sumber"/>
+                            <field name="status_validasi"/>
+                            <field name="status_penerapan_stok"/>
+                            <field name="sudah_terpetakan"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Detail Baris POS">
+                            <field name="detail_ids" readonly="1">
+                                <tree create="false" edit="false" delete="false">
+                                    <field name="nomor_baris"/>
+                                    <field name="id_baris_sumber"/>
+                                    <field name="produk_sumber_id"/>
+                                    <field name="jumlah"/>
+                                    <field name="nilai_baris"/>
+                                    <field name="status_data"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Data Sumber JSON">
+                            <field name="data_sumber" readonly="1" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_revisi_transaksi_pos_search" model="ir.ui.view">
+        <field name="name">bakeslane.revisi.transaksi.pos.search</field>
+        <field name="model">bakeslane.revisi.transaksi.pos</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="transaksi_id"/>
+                <field name="status_sumber"/>
+                <field name="status_validasi"/>
+                <field name="status_penerapan_stok"/>
+                <field name="waktu_transaksi"/>
+                <field name="kanal"/>
+                <filter name="valid" string="Valid" domain="[('status_validasi', '=', 'valid')]"/>
+                <filter name="unmapped" string="Belum Terpetakan" domain="[('status_validasi', '=', 'unmapped')]"/>
+                <filter name="pending_stock" string="Menunggu Penerapan Stok" domain="[('status_penerapan_stok', 'in', ('pending', 'unapplied', 'pending_discrepancy'))]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_transaksi_pos" model="ir.actions.act_window">
+        <field name="name">Transaksi POS</field>
+        <field name="res_model">bakeslane.transaksi.pos</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_transaksi_pos_search"/>
+    </record>
+</odoo>

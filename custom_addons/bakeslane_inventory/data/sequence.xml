@@ -1,0 +1,14 @@
+<odoo noupdate="1">
+    <record id="sequence_dokumen_stok" model="ir.sequence">
+        <field name="name">Dokumen Stok Bakeslane</field>
+        <field name="code">bakeslane.dokumen.stok</field>
+        <field name="prefix">STK/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="sequence_penerimaan_bahan" model="ir.sequence">
+        <field name="name">Penerimaan Bahan Bakeslane</field>
+        <field name="code">bakeslane.penerimaan.bahan</field>
+        <field name="prefix">RCV/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>

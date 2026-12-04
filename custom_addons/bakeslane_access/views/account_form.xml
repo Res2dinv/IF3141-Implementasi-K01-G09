@@ -1,0 +1,29 @@
+<odoo>
+    <template id="account_password_form" name="Form akun Bakeslane">
+        <t t-call="web.login_layout">
+            <h2 t-if="mode == 'bootstrap'">Penyiapan Admin Bakeslane</h2>
+            <h2 t-if="mode == 'create'">Tambah Akun</h2>
+            <h2 t-if="mode == 'password'">Ubah Password Akun</h2>
+            <p t-if="error" class="alert alert-danger" t-esc="error"/>
+            <form method="post">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <t t-if="mode != 'password'">
+                    <label for="name">Nama</label><input id="name" name="name" class="form-control" required="required"/>
+                    <label for="login">Username</label><input id="login" name="login" class="form-control" required="required" autocomplete="off"/>
+                    <label for="email">Email</label><input id="email" name="email" type="email" class="form-control" required="required"/>
+                </t>
+                <t t-if="mode == 'create'">
+                    <label for="role">Peran</label><select id="role" name="role" class="form-select" required="required"><option value="admin">Admin / Supervisor</option><option value="owner">Owner / CEO</option><option value="staff">Staf Dapur</option><option value="developer">Pengembang Eksternal</option></select>
+                    <label for="mulai">Mulai Berlaku (zona waktu akun Anda)</label><input id="mulai" name="mulai" type="datetime-local" class="form-control"/>
+                    <label for="selesai">Berakhir (opsional)</label><input id="selesai" name="selesai" type="datetime-local" class="form-control"/>
+                </t>
+                <label for="password">Password</label><input id="password" name="password" type="password" class="form-control" minlength="8" required="required" autocomplete="new-password"/>
+                <label for="password_confirm">Konfirmasi Password</label><input id="password_confirm" name="password_confirm" type="password" class="form-control" minlength="8" required="required" autocomplete="new-password"/>
+                <button class="btn btn-primary mt-3" type="submit">Simpan</button>
+            </form>
+        </t>
+    </template>
+    <template id="account_success" name="Hasil pengelolaan akun">
+        <t t-call="web.login_layout"><h2>Berhasil</h2><p t-esc="message"/><a t-if="bootstrap" href="/web/session/logout?redirect=/web/login" class="btn btn-primary">Keluar dan Masuk</a><a t-else="" href="/web" class="btn btn-primary">Kembali ke Bakeslane</a></t>
+    </template>
+</odoo>

@@ -1,0 +1,145 @@
+<odoo>
+  <!-- ===================== L-21 Tren Penjualan ===================== -->
+  <record id="view_penjualan_list" model="ir.ui.view">
+    <field name="name">bakeslane.analytics.penjualan.list</field>
+    <field name="model">bakeslane.analytics.penjualan</field>
+    <field name="arch" type="xml">
+      <tree create="0" edit="0" delete="0">
+        <field name="tanggal"/>
+        <field name="jam"/>
+        <field name="kanal"/>
+        <field name="item_id"/>
+        <field name="nama_sumber"/>
+        <field name="qty_bersih" sum="Total"/>
+        <field name="nilai_bersih" sum="Total"/>
+      </tree>
+    </field>
+  </record>
+  <record id="action_tren_penjualan" model="ir.actions.server">
+    <field name="name">Tren Penjualan</field>
+    <field name="model_id" ref="model_bakeslane_analytics_ringkasan_wizard"/>
+    <field name="state">code</field>
+    <field name="code">action = env['bakeslane.analytics.aksi'].action_tren_penjualan()</field>
+  </record>
+
+  <!-- ===================== L-18 Persediaan & Reject ===================== -->
+  <record id="view_ringkasan_wizard_form" model="ir.ui.view">
+    <field name="name">bakeslane.analytics.ringkasan.wizard.form</field>
+    <field name="model">bakeslane.analytics.ringkasan.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Dashboard Persediaan dan Reject">
+        <header>
+          <button name="action_tampilkan" type="object" string="Tampilkan" class="btn-primary"/>
+          <button name="action_buka_saldo" type="object" string="Rincian Mutasi Stok"
+                  groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin"/>
+          <button name="action_buka_reject" type="object" string="Rincian Reject"
+                  groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin"/>
+        </header>
+        <sheet>
+          <div class="oe_title"><h1>Persediaan dan Reject</h1></div>
+          <group>
+            <group string="Filter">
+              <field name="tanggal_mulai"/>
+              <field name="tanggal_akhir"/>
+              <field name="jenis"/>
+            </group>
+            <group string="Informasi Pembaruan" invisible="not sudah_dihitung">
+              <field name="info_sinkronisasi"/>
+              <field name="reject_rate_total" groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin"/>
+              <field name="sudah_dihitung" invisible="1"/>
+            </group>
+          </group>
+          <div class="alert alert-info" role="status" invisible="sudah_dihitung">
+            Pilih periode lalu tekan <b>Tampilkan</b>. Stok layak dihitung dari jurnal stok; bahan tidak layak
+            dan produk reject sudah dikeluarkan sehingga tidak ikut dihitung.
+          </div>
+          <field name="baris_ids" invisible="not sudah_dihitung">
+            <tree decoration-danger="di_bawah_minimum" create="0" delete="0">
+              <field name="item_id"/>
+              <field name="jenis_item"/>
+              <field name="satuan"/>
+              <field name="stok_saat_ini"/>
+              <field name="sisa_akhir_periode"/>
+              <field name="batas_minimum" optional="show"/>
+              <field name="di_bawah_minimum" optional="hide"/>
+              <field name="total_hasil" groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin"/>
+              <field name="gagal_awal" groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin"/>
+              <field name="reject_rate_label" groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin"/>
+              <field name="reject_persediaan" groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin"/>
+            </tree>
+          </field>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_ringkasan_persediaan" model="ir.actions.act_window">
+    <field name="name">Persediaan dan Reject</field>
+    <field name="res_model">bakeslane.analytics.ringkasan.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">current</field>
+  </record>
+
+  <!-- ===================== L-16 Estimasi Bahan ===================== -->
+  <record id="view_estimasi_wizard_form" model="ir.ui.view">
+    <field name="name">bakeslane.analytics.estimasi.wizard.form</field>
+    <field name="model">bakeslane.analytics.estimasi.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Estimasi Pemakaian Bahan">
+        <header>
+          <button name="action_hitung" type="object" string="Hitung Estimasi" class="btn-primary"/>
+        </header>
+        <sheet>
+          <div class="oe_title"><h1>Estimasi Pemakaian Bahan dari Penjualan</h1></div>
+          <field name="sudah_dihitung" invisible="1"/>
+          <group>
+            <field name="tanggal_mulai"/>
+            <field name="tanggal_akhir"/>
+          </group>
+          <div class="alert alert-info" role="status">
+            Estimasi = jumlah terjual bersih ÷ hasil acuan resep × jumlah komponen × faktor konversi,
+            memakai versi resep yang berlaku pada tanggal penjualan. Perhitungan ini <b>tidak mengubah saldo stok</b>.
+          </div>
+          <notebook invisible="not sudah_dihitung">
+            <page string="Per Bahan" name="per_bahan">
+              <field name="bahan_ids">
+                <tree create="0" delete="0">
+                  <field name="item_id"/>
+                  <field name="jumlah" sum="Total"/>
+                  <field name="satuan"/>
+                </tree>
+              </field>
+            </page>
+            <page string="Per Produk" name="per_produk">
+              <field name="rinci_ids">
+                <tree create="0" delete="0">
+                  <field name="produk_id"/>
+                  <field name="qty_terjual"/>
+                  <field name="bahan_id"/>
+                  <field name="jumlah"/>
+                  <field name="satuan"/>
+                </tree>
+              </field>
+            </page>
+            <page string="Belum Dapat Dihitung" name="belum">
+              <field name="belum_ids">
+                <tree create="0" delete="0" decoration-warning="True">
+                  <field name="produk"/>
+                  <field name="qty_terjual"/>
+                  <field name="alasan"/>
+                </tree>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_estimasi_bahan" model="ir.actions.act_window">
+    <field name="name">Estimasi Bahan</field>
+    <field name="res_model">bakeslane.analytics.estimasi.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">current</field>
+  </record>
+</odoo>

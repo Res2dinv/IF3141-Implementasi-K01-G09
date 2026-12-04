@@ -1,0 +1,15 @@
+<odoo>
+    <template id="bakeslane_login_layout" inherit_id="web.login_layout" name="Bakeslane Login Layout">
+        <xpath expr="//div[hasclass('card-body')]/div[img][1]" position="replace">
+            <div class="text-center pb-3 border-bottom mb-4"><h1>BAKESLANE</h1><p>Masuk ke akun Anda</p></div>
+        </xpath>
+        <xpath expr="//div[hasclass('card-body')]/div[hasclass('border-top')]" position="replace"/>
+    </template>
+    <template id="bakeslane_login" inherit_id="web.login" name="Bakeslane Login">
+        <xpath expr="//label[@for='login']" position="replace"><label for="login" class="form-label">Username</label></xpath>
+        <xpath expr="//input[@name='login']" position="attributes"><attribute name="placeholder">Masukkan username</attribute></xpath>
+        <xpath expr="//input[@name='password']" position="attributes"><attribute name="placeholder">Masukkan password</attribute></xpath>
+        <xpath expr="//p[@t-if='error']" position="replace"><p class="alert alert-danger" t-if="error" role="alert">Username atau password tidak valid, atau akun tidak aktif.</p></xpath>
+        <xpath expr="//form[hasclass('oe_login_form')]//button[@type='submit'][1]" position="replace"><button type="submit" class="btn btn-primary">Masuk</button></xpath>
+    </template>
+</odoo>

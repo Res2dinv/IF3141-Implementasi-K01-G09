@@ -1,0 +1,40 @@
+<odoo>
+  <!-- Dashboard (F-13): Staf hanya melihat Persediaan & Reject versi tanpa kolom reject. -->
+  <menuitem id="menu_dashboard" name="Dashboard" parent="bakeslane_contracts.menu_root" sequence="5"
+            groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin,bakeslane_contracts.group_staff"/>
+  <menuitem id="menu_tren_penjualan" name="Tren Penjualan" parent="menu_dashboard" action="action_tren_penjualan"
+            sequence="10" groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin"/>
+  <menuitem id="menu_ringkasan_persediaan" name="Persediaan dan Reject" parent="menu_dashboard"
+            action="action_ringkasan_persediaan" sequence="20"/>
+  <menuitem id="menu_estimasi_bahan" name="Estimasi Bahan" parent="menu_dashboard" action="action_estimasi_bahan"
+            sequence="30" groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin"/>
+
+  <!-- Evaluasi & Laporan (F-14, F-15): Owner dan Admin; Staf tidak melihat menu ini. -->
+  <menuitem id="menu_evaluasi_laporan" name="Evaluasi dan Laporan" parent="bakeslane_contracts.menu_root" sequence="70"
+            groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin"/>
+
+  <menuitem id="menu_evaluasi" name="Evaluasi Akurasi" parent="menu_evaluasi_laporan" sequence="10"/>
+  <menuitem id="menu_evaluasi_jalankan" name="Evaluasi Bulanan" parent="menu_evaluasi" action="action_evaluasi_akurasi" sequence="10"/>
+  <menuitem id="menu_evaluasi_detail" name="Ramalan vs Aktual" parent="menu_evaluasi" action="action_detail_evaluasi" sequence="20"/>
+  <!-- Owner menyusul setelah perbaikan guard catatan sistem (G-02) di bakeslane_audit. -->
+  <menuitem id="menu_evaluasi_riwayat" name="Riwayat Evaluasi" parent="menu_evaluasi" action="action_riwayat_evaluasi"
+            sequence="30" groups="bakeslane_contracts.group_admin"/>
+
+  <menuitem id="menu_laporan" name="Laporan" parent="menu_evaluasi_laporan" sequence="20"/>
+  <menuitem id="menu_laporan_inventaris" name="Inventaris" parent="menu_laporan" action="action_laporan_inventaris" sequence="10"/>
+  <menuitem id="menu_laporan_penjualan" name="Penjualan" parent="menu_laporan" action="action_laporan_penjualan" sequence="20"/>
+  <menuitem id="menu_laporan_produksi" name="Produksi" parent="menu_laporan" action="action_laporan_produksi" sequence="30"/>
+  <menuitem id="menu_laporan_reject" name="Reject" parent="menu_laporan" action="action_laporan_reject" sequence="40"/>
+  <menuitem id="menu_laporan_rekomendasi" name="Rekomendasi Produksi" parent="menu_laporan" action="action_laporan_rekomendasi" sequence="50"/>
+  <menuitem id="menu_laporan_kebutuhan" name="Kebutuhan Bahan" parent="menu_laporan" action="action_laporan_kebutuhan" sequence="60"/>
+  <menuitem id="menu_laporan_kinerja" name="Ringkasan Kinerja" parent="menu_laporan" action="action_ringkasan_kinerja" sequence="70"/>
+  <menuitem id="menu_laporan_investor" name="Ringkasan Investor" parent="menu_laporan" action="action_ringkasan_investor" sequence="80"/>
+
+  <menuitem id="menu_ulasan" name="Ulasan Pelanggan" parent="menu_evaluasi_laporan" sequence="30"/>
+  <menuitem id="menu_ulasan_daftar" name="Daftar Ulasan" parent="menu_ulasan" action="action_ulasan" sequence="10"/>
+  <menuitem id="menu_ulasan_statistik" name="Statistik Ulasan" parent="menu_ulasan" action="action_statistik_ulasan" sequence="20"/>
+  <menuitem id="menu_ulasan_impor" name="Impor Ulasan" parent="menu_ulasan" action="action_impor_ulasan" sequence="30"
+            groups="bakeslane_contracts.group_admin"/>
+  <menuitem id="menu_ulasan_riwayat" name="Riwayat Impor" parent="menu_ulasan" action="action_riwayat_impor_ulasan" sequence="40"
+            groups="bakeslane_contracts.group_admin"/>
+</odoo>

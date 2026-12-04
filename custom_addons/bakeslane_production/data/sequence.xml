@@ -1,0 +1,4 @@
+<odoo noupdate="1">
+  <record id="sequence_batch" model="ir.sequence"><field name="name">Batch Produksi</field><field name="code">bakeslane.batch</field><field name="prefix">PRD/%(year)s/</field><field name="padding">5</field></record>
+  <record id="sequence_reject" model="ir.sequence"><field name="name">Produk Reject</field><field name="code">bakeslane.reject</field><field name="prefix">RJT/%(year)s/</field><field name="padding">5</field></record>
+</odoo>

@@ -1,0 +1,22 @@
+<odoo>
+    <menuitem id="menu_master_root" name="Data Master" parent="bakeslane_contracts.menu_root" sequence="20" groups="bakeslane_contracts.group_admin,bakeslane_contracts.group_staff,bakeslane_contracts.group_owner"/>
+    <menuitem id="menu_master_bahan" name="Bahan Baku" parent="menu_master_root" action="action_bahan_baku" sequence="10"/>
+    <menuitem id="menu_master_produk" name="Produk Jadi" parent="menu_master_root" action="action_produk_jadi" sequence="20"/>
+    <menuitem id="menu_master_resep" name="Resep Produk" parent="menu_master_root" action="action_resep" sequence="30"/>
+    <menuitem id="menu_master_penyuplai" name="Penyuplai" parent="menu_master_root" action="action_penyuplai" sequence="40"/>
+    <menuitem id="menu_master_satuan" name="Satuan" parent="menu_master_root" action="action_satuan" sequence="50"/>
+    <menuitem id="menu_master_konversi" name="Konversi Satuan" parent="menu_master_root" action="action_konversi_satuan" sequence="60"/>
+    <menuitem id="menu_master_lokasi" name="Lokasi Penyimpanan" parent="menu_master_root" action="action_lokasi" sequence="70"/>
+    <menuitem id="menu_master_kelompok" name="Kelompok Produk" parent="menu_master_root" action="action_kelompok_produk" sequence="80"/>
+
+    <menuitem id="menu_inventory_root" name="Persediaan" parent="bakeslane_contracts.menu_root" sequence="30" groups="bakeslane_contracts.group_admin,bakeslane_contracts.group_staff,bakeslane_contracts.group_owner"/>
+    <menuitem id="menu_inv_saldo" name="Saldo Stok" parent="menu_inventory_root" action="action_saldo_stok" sequence="10"/>
+    <menuitem id="menu_inv_saldo_awal" name="Saldo Awal" parent="menu_inventory_root" action="action_saldo_awal" sequence="20" groups="bakeslane_contracts.group_admin,bakeslane_contracts.group_owner"/>
+    <menuitem id="menu_inv_penyesuaian" name="Pemeriksaan &amp; Penyesuaian" parent="menu_inventory_root" action="action_penyesuaian_stok" sequence="30"/>
+    <menuitem id="menu_inv_selisih" name="Daftar Selisih" parent="menu_inventory_root" action="action_detail_penyesuaian" sequence="35"/>
+    <menuitem id="menu_inv_transfer" name="Perpindahan Antarlokasi" parent="menu_inventory_root" action="action_transfer_stok" sequence="40"/>
+    <menuitem id="menu_inv_tidak_layak" name="Bahan Tidak Layak" parent="menu_inventory_root" action="action_bahan_tidak_layak" sequence="50"/>
+    <menuitem id="menu_inv_penerimaan" name="Penerimaan Bahan" parent="menu_inventory_root" action="action_penerimaan_bahan" sequence="60"/>
+    <menuitem id="menu_inv_verifikasi" name="Verifikasi Penerimaan" parent="menu_inventory_root" action="action_verifikasi_penerimaan" sequence="65" groups="bakeslane_contracts.group_admin"/>
+    <menuitem id="menu_inv_jurnal" name="Jurnal Mutasi" parent="menu_inventory_root" action="action_jurnal_mutasi" sequence="70"/>
+</odoo>

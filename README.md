@@ -1,21 +1,25 @@
-# IF3141 Sistem Informasi — Template Odoo
+# Bakeslane — IF3141 K01 G09
 
-Template tugas besar IF3141: Odoo 17 + PostgreSQL 16 lewat Docker. Yang Anda buat adalah **modul (addon)** Odoo. Contoh modul yang benar ada di `custom_addons/starter_cats`.
+Bakeslane berjalan dengan Odoo 17 dan PostgreSQL 16 melalui Docker. Sembilan modul Bakeslane berada di `custom_addons/`.
 
 ## Prasyarat
 
 - Docker (Docker Desktop di Windows/Mac) dan Git
 - Python 3.11 — opsional, hanya untuk lint/IDE (bukan untuk menjalankan Odoo)
 
-## Quick Start
+## Menjalankan Bakeslane
 
-```bash
-cp .env.example .env        # Windows: copy .env.example .env
-# ubah POSTGRES_PASSWORD di .env
-docker compose up -d
-```
+1. Salin `.env.example` ke `.env` dan ubah `POSTGRES_PASSWORD`. Nilai bawaan `ODOO_DB_NAME` adalah `odoo_app`.
+2. Untuk database baru, instal modul Bakeslane satu kali.
 
-Buka http://localhost:8069. Pada start pertama Odoo membuat database `odoo_app` (nama dari `ODOO_DB_NAME`); tunggu beberapa saat sampai halaman login muncul. Login awal: `admin` / `admin`. **Ganti password admin** setelah login.
+   ```sh
+   docker compose run --rm web odoo -d odoo_app -i bakeslane_contracts,bakeslane_audit,bakeslane_access,bakeslane_notifications,bakeslane_inventory,bakeslane_production,bakeslane_pos,bakeslane_analytics,bakeslane_planning --stop-after-init --without-demo=all
+   docker compose up -d
+   ```
+
+3. Buka <http://localhost:8069/web/login> dan masuk dengan akun awal Odoo (`admin` / `admin`). Ganti password akun awal, lalu buka **Bakeslane → Penyiapan Admin Bakeslane** untuk membuat akun admin Bakeslane. Keluar dan masuk kembali dengan akun baru.
+
+Gunakan nama database dari `.env` dalam perintah instalasi jika telah mengubah `ODOO_DB_NAME`. Instalasi Bakeslane menggunakan database baru.
 
 ## Commands
 
@@ -57,9 +61,9 @@ Catatan:
 | `DATA.md` | Pemetaan data pribadi untuk sistem Anda |
 | `.env.example` | Contoh variabel lingkungan; salin ke `.env` |
 
-## Modul starter: `starter_cats`
+## Contoh modul dari template
 
-Contoh modul (domain kucing) berisi model dengan chatter, state machine dengan guard, constraint, group + ACL + record rule, view `<tree>`/form/search, data awal (`noupdate`), data demo, dan test. Pasang dengan perintah **Install modul** di atas; bila modul belum muncul di **Apps**, pilih **Update Apps List**.
+Modul referensi `starter_cats` bersifat opsional. Contoh modul (domain kucing) berisi model dengan chatter, state machine dengan guard, constraint, group + ACL + record rule, view `<tree>`/form/search, data awal (`noupdate`), data demo, dan test. Pasang dengan perintah **Install modul** di atas; bila modul belum muncul di **Apps**, pilih **Update Apps List**.
 
 ## IDE dan lint
 

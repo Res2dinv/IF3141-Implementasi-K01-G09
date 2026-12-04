@@ -1,0 +1,243 @@
+<odoo>
+    <record id="view_dokumen_stok_list" model="ir.ui.view">
+        <field name="name">bakeslane.dokumen.stok.list</field>
+        <field name="model">bakeslane.dokumen.stok</field>
+        <field name="arch" type="xml">
+            <tree string="Dokumen Stok" decoration-success="status == 'verified'" decoration-warning="status == 'submitted'" decoration-muted="status == 'cancelled'">
+                <field name="nomor"/>
+                <field name="jenis"/>
+                <field name="waktu_acuan"/>
+                <field name="pencatat_id"/>
+                <field name="verifikator_id"/>
+                <field name="permintaan_referensi"/>
+                <field name="status"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_dokumen_stok_form" model="ir.ui.view">
+        <field name="name">bakeslane.dokumen.stok.form</field>
+        <field name="model">bakeslane.dokumen.stok</field>
+        <field name="arch" type="xml">
+            <form string="Dokumen Stok">
+                <header>
+                    <button name="action_muat_stok_sistem" type="object" string="Muat Stok Sistem" invisible="status != 'draft' or jenis != 'PENYESUAIAN'"/>
+                    <button name="action_ajukan_persetujuan" type="object" string="Ajukan Persetujuan" class="oe_highlight" invisible="status != 'draft' or jenis != 'PENYESUAIAN'"/>
+                    <button name="action_bukukan" type="object" string="Setujui &amp; Bukukan" class="oe_highlight" invisible="status not in ('draft', 'submitted') or jenis not in ('SALDO_AWAL', 'PENYESUAIAN')" groups="bakeslane_contracts.group_admin" confirm="Bukukan dokumen stok ini ke jurnal persediaan?"/>
+                    <button name="action_bukukan" type="object" string="Bukukan" class="oe_highlight" invisible="status != 'draft' or jenis not in ('TRANSFER', 'TIDAK_LAYAK')" confirm="Bukukan mutasi stok ini ke jurnal persediaan?"/>
+                    <button name="action_batalkan" type="object" string="Batalkan" invisible="status not in ('draft', 'submitted') or jenis == 'RETUR_PENJUALAN'"/>
+                    <field name="status" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="nomor" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="jenis" readonly="status != 'draft'"/>
+                            <field name="waktu_acuan" readonly="status != 'draft'"/>
+                            <field name="permintaan_referensi" readonly="status != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="pencatat_id"/>
+                            <field name="verifikator_id" invisible="not verifikator_id"/>
+                            <field name="waktu_verifikasi" invisible="not waktu_verifikasi"/>
+                            <field name="petugas_transfer_id" invisible="jenis != 'TRANSFER' or not petugas_transfer_id"/>
+                            <field name="waktu_transfer" invisible="jenis != 'TRANSFER' or not waktu_transfer"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="alasan" readonly="status != 'draft'" placeholder="Alasan saldo awal, pemeriksaan fisik, perpindahan, atau bahan tidak layak"/>
+                    </group>
+                    <notebook>
+                        <page string="Rincian Persediaan">
+                            <field name="detail_ids" readonly="status != 'draft'">
+                                <tree editable="bottom">
+                                    <field name="item_id" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                                    <field name="lokasi_id" column_invisible="parent.jenis == 'TRANSFER'" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                                    <field name="lokasi_asal_id" column_invisible="parent.jenis != 'TRANSFER'" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                                    <field name="lokasi_tujuan_id" column_invisible="parent.jenis != 'TRANSFER'" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                                    <field name="lot_id" column_invisible="parent.jenis != 'PENYESUAIAN'" options="{'no_create': True}"/>
+                                    <field name="stok_tercatat" readonly="1" column_invisible="parent.jenis != 'PENYESUAIAN'"/>
+                                    <field name="stok_fisik" column_invisible="parent.jenis != 'PENYESUAIAN'"/>
+                                    <field name="delta" readonly="1" column_invisible="parent.jenis != 'PENYESUAIAN'"/>
+                                    <field name="jumlah_dasar" column_invisible="parent.jenis == 'PENYESUAIAN'"/>
+                                    <field name="kategori" column_invisible="parent.jenis != 'TIDAK_LAYAK'" required="parent.jenis == 'TIDAK_LAYAK'"/>
+                                    <field name="temuan_id" column_invisible="parent.jenis != 'PENYESUAIAN'" options="{'no_create': True}"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dokumen_stok_search" model="ir.ui.view">
+        <field name="name">bakeslane.dokumen.stok.search</field>
+        <field name="model">bakeslane.dokumen.stok</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="nomor"/>
+                <field name="jenis"/>
+                <field name="permintaan_referensi"/>
+                <field name="pencatat_id"/>
+                <filter name="draft" string="Draft" domain="[('status', '=', 'draft')]"/>
+                <filter name="submitted" string="Menunggu Persetujuan" domain="[('status', '=', 'submitted')]"/>
+                <filter name="verified" string="Dibukukan" domain="[('status', '=', 'verified')]"/>
+                <separator/>
+                <filter name="saldo_awal" string="Saldo Awal" domain="[('jenis', '=', 'SALDO_AWAL')]"/>
+                <filter name="penyesuaian" string="Penyesuaian" domain="[('jenis', '=', 'PENYESUAIAN')]"/>
+                <filter name="transfer" string="Perpindahan" domain="[('jenis', '=', 'TRANSFER')]"/>
+                <filter name="tidak_layak" string="Bahan Tidak Layak" domain="[('jenis', '=', 'TIDAK_LAYAK')]"/>
+                <separator/>
+                <filter name="group_jenis" string="Jenis" context="{'group_by': 'jenis'}"/>
+                <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_detail_dokumen_stok_list" model="ir.ui.view">
+        <field name="name">bakeslane.detail.dokumen.stok.list</field>
+        <field name="model">bakeslane.detail.dokumen.stok</field>
+        <field name="arch" type="xml">
+            <tree string="Daftar Selisih &amp; Penyesuaian Stok">
+                <field name="dokumen_id"/>
+                <field name="dokumen_jenis"/>
+                <field name="item_id"/>
+                <field name="lokasi_id"/>
+                <field name="stok_tercatat"/>
+                <field name="stok_fisik"/>
+                <field name="delta"/>
+                <field name="jumlah_dasar"/>
+                <field name="kategori"/>
+                <field name="temuan_id"/>
+                <field name="dokumen_status"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_detail_dokumen_stok_form" model="ir.ui.view">
+        <field name="name">bakeslane.detail.dokumen.stok.form</field>
+        <field name="model">bakeslane.detail.dokumen.stok</field>
+        <field name="arch" type="xml">
+            <form string="Detail Dokumen Stok">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="dokumen_id"/>
+                            <field name="dokumen_jenis" readonly="1"/>
+                            <field name="dokumen_status" readonly="1"/>
+                            <field name="item_id"/>
+                            <field name="lot_id"/>
+                        </group>
+                        <group>
+                            <field name="lokasi_id" invisible="dokumen_jenis == 'TRANSFER'"/>
+                            <field name="lokasi_asal_id" invisible="dokumen_jenis != 'TRANSFER'"/>
+                            <field name="lokasi_tujuan_id" invisible="dokumen_jenis != 'TRANSFER'"/>
+                            <field name="stok_tercatat" invisible="dokumen_jenis != 'PENYESUAIAN'"/>
+                            <field name="stok_fisik" invisible="dokumen_jenis != 'PENYESUAIAN'"/>
+                            <field name="delta" invisible="dokumen_jenis != 'PENYESUAIAN'"/>
+                            <field name="jumlah_dasar" invisible="dokumen_jenis == 'PENYESUAIAN'"/>
+                            <field name="kategori" invisible="dokumen_jenis != 'TIDAK_LAYAK'"/>
+                            <field name="temuan_id" invisible="dokumen_jenis != 'PENYESUAIAN'"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_detail_dokumen_stok_search" model="ir.ui.view">
+        <field name="name">bakeslane.detail.dokumen.stok.search</field>
+        <field name="model">bakeslane.detail.dokumen.stok</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="dokumen_id"/>
+                <field name="item_id"/>
+                <field name="lokasi_id"/>
+                <filter name="selisih_nonzero" string="Selisih ≠ 0" domain="[('delta', '!=', 0)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_saldo_awal" model="ir.actions.act_window">
+        <field name="name">Saldo Awal</field>
+        <field name="res_model">bakeslane.dokumen.stok</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('jenis', '=', 'SALDO_AWAL')]</field>
+        <field name="context">{'default_jenis': 'SALDO_AWAL'}</field>
+    </record>
+
+    <record id="action_penyesuaian_stok" model="ir.actions.act_window">
+        <field name="name">Pemeriksaan &amp; Penyesuaian Stok</field>
+        <field name="res_model">bakeslane.dokumen.stok</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('jenis', '=', 'PENYESUAIAN')]</field>
+        <field name="context">{'default_jenis': 'PENYESUAIAN'}</field>
+    </record>
+
+    <record id="action_transfer_stok" model="ir.actions.act_window">
+        <field name="name">Perpindahan Antarlokasi</field>
+        <field name="res_model">bakeslane.dokumen.stok</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('jenis', '=', 'TRANSFER')]</field>
+        <field name="context">{'default_jenis': 'TRANSFER'}</field>
+    </record>
+
+    <record id="action_bahan_tidak_layak" model="ir.actions.act_window">
+        <field name="name">Bahan Tidak Layak</field>
+        <field name="res_model">bakeslane.dokumen.stok</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('jenis', '=', 'TIDAK_LAYAK')]</field>
+        <field name="context">{'default_jenis': 'TIDAK_LAYAK'}</field>
+    </record>
+
+    <record id="action_detail_penyesuaian" model="ir.actions.act_window">
+        <field name="name">Daftar Selisih Pemeriksaan</field>
+        <field name="res_model">bakeslane.detail.dokumen.stok</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('dokumen_id.jenis', '=', 'PENYESUAIAN')]</field>
+        <field name="context">{'search_default_selisih_nonzero': 1}</field>
+    </record>
+
+    <record id="view_saldo_stok_pivot" model="ir.ui.view">
+        <field name="name">bakeslane.saldo.stok.pivot</field>
+        <field name="model">bakeslane.baris.mutasi</field>
+        <field name="arch" type="xml">
+            <pivot string="Saldo Stok">
+                <field name="item_id" type="row"/>
+                <field name="lokasi_id" type="col"/>
+                <field name="jumlah_bertanda" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_inventory_mutasi_list" model="ir.ui.view">
+        <field name="name">bakeslane.inventory.mutasi.list</field>
+        <field name="model">bakeslane.baris.mutasi</field>
+        <field name="arch" type="xml">
+            <tree string="Jurnal Mutasi Persediaan" create="0" edit="0" delete="0">
+                <field name="waktu_kejadian"/>
+                <field name="item_id"/>
+                <field name="lokasi_id"/>
+                <field name="lot_id"/>
+                <field name="jumlah_bertanda" sum="Total"/>
+                <field name="posting_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_saldo_stok" model="ir.actions.act_window">
+        <field name="name">Saldo Stok</field>
+        <field name="res_model">bakeslane.baris.mutasi</field>
+        <field name="view_mode">pivot,tree</field>
+    </record>
+
+    <record id="action_jurnal_mutasi" model="ir.actions.act_window">
+        <field name="name">Jurnal Mutasi</field>
+        <field name="res_model">bakeslane.baris.mutasi</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="view_id" ref="view_inventory_mutasi_list"/>
+    </record>
+</odoo>

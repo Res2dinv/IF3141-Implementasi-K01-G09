@@ -1,0 +1,1 @@
+{'name': 'Bakeslane Notifications', 'version': '17.0.1.0.0', 'license': 'LGPL-3', 'depends': ['bakeslane_contracts', 'bakeslane_access', 'bakeslane_audit'], 'data': ['security/ir.model.access.csv', 'security/rules.xml', 'views/notifications.xml'], 'installable': True, 'auto_install': False, 'application': False}

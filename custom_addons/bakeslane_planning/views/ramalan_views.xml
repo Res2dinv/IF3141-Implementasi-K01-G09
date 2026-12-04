@@ -1,0 +1,157 @@
+<odoo>
+  <record id="view_ramalan_list" model="ir.ui.view">
+    <field name="name">bakeslane.ramalan.list</field>
+    <field name="model">bakeslane.ramalan</field>
+    <field name="arch" type="xml">
+      <tree string="Ramalan" create="0" edit="0" delete="0"
+            decoration-warning="status == 'data_tidak_cukup'" decoration-success="status_proses == 'diterbitkan'">
+        <field name="tanggal_target"/>
+        <field name="kelompok_id"/>
+        <field name="nilai_label"/>
+        <field name="status"/>
+        <field name="n"/>
+        <field name="jumlah_observasi"/>
+        <field name="status_proses" widget="badge" decoration-success="status_proses == 'diterbitkan'"/>
+        <field name="dibuat_pada"/>
+        <field name="pembuat_id" optional="hide"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_ramalan_form" model="ir.ui.view">
+    <field name="name">bakeslane.ramalan.form</field>
+    <field name="model">bakeslane.ramalan</field>
+    <field name="arch" type="xml">
+      <form string="Ramalan" create="0" edit="0" delete="0" duplicate="0">
+        <header>
+          <field name="bisa_diterbitkan" invisible="1"/>
+          <button name="action_terbitkan" type="object" string="Terbitkan" class="btn-primary"
+                  invisible="not bisa_diterbitkan"
+                  confirm="Terbitkan ramalan ini? Ramalan yang diterbitkan tidak dapat diubah lagi."/>
+          <field name="status_proses" widget="statusbar"/>
+        </header>
+        <sheet>
+          <widget name="web_ribbon" title="Data Tidak Mencukupi" bg_color="text-bg-warning"
+                  invisible="status != 'data_tidak_cukup'"/>
+          <div class="oe_title">
+            <h1><field name="display_name" readonly="1"/></h1>
+          </div>
+          <group>
+            <group string="Hasil Ramalan">
+              <field name="nilai_ramalan" digits="[16, 2]" invisible="status != 'valid'" class="fw-bold"/>
+              <field name="nilai_label" string="Nilai Ramalan" invisible="status == 'valid'"/>
+              <field name="status"/>
+              <field name="jenis"/>
+              <field name="jumlah_observasi"/>
+              <field name="periode_observasi"/>
+            </group>
+            <group string="Parameter">
+              <field name="kelompok_id"/>
+              <field name="tanggal_target"/>
+              <field name="n"/>
+              <field name="cutoff_data"/>
+            </group>
+            <group string="Penyusunan">
+              <field name="dibuat_pada"/>
+              <field name="pembuat_id"/>
+              <field name="diterbitkan_pada" invisible="status_proses != 'diterbitkan'"/>
+              <field name="penerbit_id" invisible="status_proses != 'diterbitkan'"/>
+            </group>
+            <group string="Keterbatasan dan Kelengkapan">
+              <field name="keterbatasan" nolabel="1" colspan="2"/>
+            </group>
+          </group>
+          <div class="alert alert-info" role="status">
+            Ramalan dasar = rata-rata penjualan valid kelompok pada n hari observasi lengkap terbaru sebelum tanggal
+            target (maksimal 60 hari ke belakang). Hari tanpa penjualan di dalam rentang impor Majoo dihitung 0;
+            hari di luar rentang impor dianggap data hilang; hari tutup dilewati. Event hanya konteks.
+          </div>
+          <notebook>
+            <page name="basis" string="Basis Observasi">
+              <field name="basis_html" nolabel="1" readonly="1"/>
+            </page>
+            <page name="event" string="Kalender Event">
+              <field name="konteks_event_html" nolabel="1" readonly="1"/>
+            </page>
+            <page name="anggota" string="Anggota Kelompok">
+              <field name="anggota_html" nolabel="1" readonly="1"/>
+            </page>
+            <page name="teknis" string="Jejak Data">
+              <group>
+                <field name="hash_dataset"/>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_ramalan_search" model="ir.ui.view">
+    <field name="name">bakeslane.ramalan.search</field>
+    <field name="model">bakeslane.ramalan</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="kelompok_id"/>
+        <field name="tanggal_target"/>
+        <filter name="draft" string="Draf" domain="[('status_proses', '=', 'draft')]"/>
+        <filter name="diterbitkan" string="Diterbitkan" domain="[('status_proses', '=', 'diterbitkan')]"/>
+        <separator/>
+        <filter name="valid" string="Valid" domain="[('status', '=', 'valid')]"/>
+        <filter name="tidak_cukup" string="Data Tidak Mencukupi" domain="[('status', '=', 'data_tidak_cukup')]"/>
+        <separator/>
+        <filter name="periode" string="Tanggal Target" date="tanggal_target"/>
+        <group>
+          <filter name="by_kelompok" string="Kelompok" context="{'group_by': 'kelompok_id'}"/>
+          <filter name="by_tanggal" string="Tanggal Target" context="{'group_by': 'tanggal_target:day'}"/>
+          <filter name="by_status_proses" string="Status" context="{'group_by': 'status_proses'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_ramalan" model="ir.actions.act_window">
+    <field name="name">Daftar Ramalan</field>
+    <field name="res_model">bakeslane.ramalan</field>
+    <field name="view_mode">tree,form</field>
+    <field name="search_view_id" ref="view_ramalan_search"/>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Belum ada ramalan.</p>
+      <p>Gunakan menu Hitung Ramalan untuk menyusun ramalan dasar per kelompok produk.</p>
+    </field>
+  </record>
+
+  <record id="view_ramalan_wizard_form" model="ir.ui.view">
+    <field name="name">bakeslane.planning.ramalan.wizard.form</field>
+    <field name="model">bakeslane.planning.ramalan.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Hitung Ramalan">
+        <group>
+          <group string="Parameter">
+            <field name="tanggal_target"/>
+            <field name="n"/>
+          </group>
+          <group string="Kelompok Produk">
+            <field name="kelompok_ids" widget="many2many_tags" nolabel="1" colspan="2"
+                   options="{'no_create': True}"/>
+          </group>
+        </group>
+        <div class="alert alert-info" role="status">
+          Hanya data penjualan sebelum tanggal target yang dipakai. Bila observasi lengkap kurang dari n dalam 60 hari
+          terakhir, ramalan berstatus <b>data tidak mencukupi</b> dan tidak dapat diterbitkan.
+        </div>
+        <footer>
+          <button name="action_hitung" type="object" string="Hitung" class="btn-primary"/>
+          <button special="cancel" string="Batal"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_ramalan_wizard" model="ir.actions.act_window">
+    <field name="name">Hitung Ramalan</field>
+    <field name="res_model">bakeslane.planning.ramalan.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+  </record>
+</odoo>

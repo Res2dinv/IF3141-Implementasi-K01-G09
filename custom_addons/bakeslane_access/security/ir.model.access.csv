@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+assignment_admin,Assignment admin,bakeslane_contracts.model_bakeslane_pengguna_peran,bakeslane_contracts.group_admin,1,0,0,0
+account_wizard_admin,Account wizard admin,model_bakeslane_account_wizard,bakeslane_contracts.group_admin,1,1,1,1
+bootstrap_system,Bootstrap system,model_bakeslane_bootstrap_wizard,base.group_system,1,1,1,1
+landing_owner,Landing owner,model_bakeslane_role_landing,bakeslane_contracts.group_owner,1,1,1,1
+landing_staff,Landing staff,model_bakeslane_role_landing,bakeslane_contracts.group_staff,1,1,1,1
+landing_admin,Landing admin,model_bakeslane_role_landing,bakeslane_contracts.group_admin,1,1,1,1

@@ -1,0 +1,1 @@
+{'name': 'Bakeslane Access', 'version': '17.0.1.0.0', 'license': 'LGPL-3', 'depends': ['bakeslane_contracts', 'bakeslane_audit', 'auth_signup'], 'data': ['security/ir.model.access.csv', 'data/cron.xml', 'views/access.xml', 'views/login.xml', 'views/account_form.xml'], 'installable': True, 'auto_install': False, 'application': False}

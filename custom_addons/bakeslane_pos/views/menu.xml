@@ -1,0 +1,9 @@
+<odoo>
+    <menuitem id="menu_pos_root" name="Integrasi Majoo" parent="bakeslane_contracts.menu_root" sequence="50" groups="bakeslane_contracts.group_admin,bakeslane_contracts.group_developer"/>
+    <menuitem id="menu_pos_sync_history" name="Riwayat Sinkronisasi &amp; Impor POS" parent="menu_pos_root" action="action_pos_sync_history" groups="bakeslane_contracts.group_admin" sequence="10"/>
+    <menuitem id="menu_pos_import_wizard" name="Impor Data POS" parent="menu_pos_root" action="action_pos_import_wizard" groups="bakeslane_contracts.group_admin" sequence="15"/>
+    <menuitem id="menu_pos_discrepancy" name="Selisih Rekonsiliasi" parent="menu_pos_root" action="action_temuan_selisih" groups="bakeslane_contracts.group_admin" sequence="20"/>
+    <menuitem id="menu_pos_transactions" name="Transaksi POS" parent="menu_pos_root" action="action_transaksi_pos" groups="bakeslane_contracts.group_admin" sequence="30"/>
+    <menuitem id="menu_pos_product_mapping" name="Pemetaan Produk POS" parent="menu_pos_root" action="action_produk_sumber_pos" groups="bakeslane_contracts.group_admin" sequence="40"/>
+    <menuitem id="menu_pos_connector_config" name="Konfigurasi Konektor Majoo" parent="menu_pos_root" action="action_sumber_integrasi" groups="bakeslane_contracts.group_admin,bakeslane_contracts.group_developer" sequence="50"/>
+</odoo>

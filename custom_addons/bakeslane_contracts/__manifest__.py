@@ -1,0 +1,1 @@
+{'name': 'Bakeslane Contracts', 'version': '17.0.1.0.0', 'license': 'LGPL-3', 'depends': ['base', 'web'], 'data': ['security/groups.xml', 'views/menu.xml'], 'installable': True, 'auto_install': False, 'application': False}

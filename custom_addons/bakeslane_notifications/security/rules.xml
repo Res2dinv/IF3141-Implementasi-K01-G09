@@ -1,0 +1,4 @@
+<odoo>
+    <record id="recipient_own" model="ir.rule"><field name="name">Penerima notifikasi sendiri</field><field name="model_id" ref="bakeslane_contracts.model_bakeslane_penerima_notifikasi"/><field name="domain_force">[('pengguna_id', '=', user.id)]</field><field name="groups" eval="[(4, ref('bakeslane_contracts.group_admin'))]"/></record>
+    <record id="notification_own" model="ir.rule"><field name="name">Notifikasi milik penerima</field><field name="model_id" ref="bakeslane_contracts.model_bakeslane_notifikasi"/><field name="domain_force">[('penerima_ids.pengguna_id', '=', user.id)]</field><field name="groups" eval="[(4, ref('bakeslane_contracts.group_admin'))]"/></record>
+</odoo>

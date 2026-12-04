@@ -1,0 +1,349 @@
+<odoo>
+
+  <record id="view_detail_rencana_dasar_list" model="ir.ui.view">
+    <field name="name">bakeslane.planning.detail.dasar.list</field>
+    <field name="model">bakeslane.detail.rencana</field>
+    <field name="priority">40</field>
+    <field name="arch" type="xml">
+      <tree string="Dasar Perhitungan" create="0" edit="0" delete="0">
+        <field name="kelompok_id"/>
+        <field name="item_id"/>
+        <field name="ramalan_id"/>
+        <field name="ramalan_kelompok"/>
+        <field name="ramalan_n"/>
+        <field name="ramalan_observasi"/>
+        <field name="ramalan_periode"/>
+        <field name="konteks_event_label"/>
+        <field name="proporsi_snapshot"/>
+        <field name="ramalan_produk"/>
+        <field name="stok_layak_snapshot"/>
+        <field name="waktu_stok_snapshot"/>
+        <field name="kebutuhan_bersih"/>
+        <field name="reject_rate_label"/>
+        <field name="basis_reject_label"/>
+        <field name="kelipatan_snapshot"/>
+        <field name="resep_id"/>
+        <field name="keterangan"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_detail_rencana_form" model="ir.ui.view">
+    <field name="name">bakeslane.planning.detail.form</field>
+    <field name="model">bakeslane.detail.rencana</field>
+    <field name="arch" type="xml">
+      <form string="Usulan Produk" create="0" delete="0">
+        <sheet>
+          <group>
+            <group string="Produk">
+              <field name="rencana_id"/>
+              <field name="item_id"/>
+              <field name="kelompok_id"/>
+              <field name="resep_id"/>
+              <field name="rencana_status" invisible="1"/>
+            </group>
+            <group string="Keputusan">
+              <field name="jumlah_usulan"/>
+              <field name="jumlah_final" readonly="rencana_status != 'draft'"/>
+              <field name="alasan" readonly="rencana_status != 'draft'"/>
+              <field name="status_usulan"/>
+              <field name="sumber_keputusan"/>
+            </group>
+            <group string="Ramalan">
+              <field name="ramalan_id"/>
+              <field name="ramalan_kelompok"/>
+              <field name="ramalan_n"/>
+              <field name="ramalan_observasi"/>
+              <field name="ramalan_periode"/>
+              <field name="konteks_event_label"/>
+              <field name="proporsi_snapshot"/>
+              <field name="ramalan_produk"/>
+            </group>
+            <group string="Stok dan Reject">
+              <field name="stok_layak_snapshot"/>
+              <field name="waktu_stok_snapshot"/>
+              <field name="kebutuhan_bersih"/>
+              <field name="reject_rate_label"/>
+              <field name="basis_reject_label"/>
+              <field name="kelipatan_snapshot"/>
+            </group>
+          </group>
+          <field name="keterangan" invisible="not keterangan"/>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_kebutuhan_bahan_list" model="ir.ui.view">
+    <field name="name">bakeslane.planning.kebutuhan.list</field>
+    <field name="model">bakeslane.kebutuhan.bahan</field>
+    <field name="arch" type="xml">
+      <tree string="Kebutuhan Bahan" create="0" edit="0" delete="0"
+            decoration-danger="status == 'kurang'" decoration-warning="status == 'perlu_diperiksa'">
+        <field name="rencana_id"/>
+        <field name="tanggal_target"/>
+        <field name="item_id"/>
+        <field name="kebutuhan_total"/>
+        <field name="stok_layak_snapshot"/>
+        <field name="kekurangan" sum="Total Kekurangan"/>
+        <field name="satuan_id"/>
+        <field name="minimum_snapshot" optional="show"/>
+        <field name="status" widget="badge" decoration-success="status == 'cukup'"
+               decoration-danger="status == 'kurang'" decoration-warning="status == 'perlu_diperiksa'"/>
+        <field name="peringatan" optional="show"/>
+        <field name="catatan" optional="hide"/>
+        <field name="versi_hitung" optional="show"/>
+        <field name="dihitung_pada" optional="show"/>
+        <field name="cutoff_stok" optional="hide"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_kebutuhan_bahan_form" model="ir.ui.view">
+    <field name="name">bakeslane.planning.kebutuhan.form</field>
+    <field name="model">bakeslane.kebutuhan.bahan</field>
+    <field name="arch" type="xml">
+      <form string="Kebutuhan Bahan" create="0" edit="0" delete="0">
+        <sheet>
+          <group>
+            <group>
+              <field name="rencana_id"/>
+              <field name="tanggal_target"/>
+              <field name="item_id"/>
+              <field name="satuan_id"/>
+              <field name="status"/>
+            </group>
+            <group>
+              <field name="kebutuhan_total"/>
+              <field name="stok_layak_snapshot"/>
+              <field name="kekurangan"/>
+              <field name="minimum_snapshot"/>
+              <field name="versi_hitung"/>
+              <field name="dihitung_pada"/>
+              <field name="cutoff_stok"/>
+            </group>
+          </group>
+          <group>
+            <field name="peringatan"/>
+            <field name="catatan"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_kebutuhan_bahan_search" model="ir.ui.view">
+    <field name="name">bakeslane.planning.kebutuhan.search</field>
+    <field name="model">bakeslane.kebutuhan.bahan</field>
+    <field name="arch" type="xml">
+      <search string="Cari Kebutuhan Bahan">
+        <field name="rencana_id"/>
+        <field name="item_id"/>
+        <filter name="terbaru" string="Hasil Terbaru" domain="[('terbaru', '=', True)]"/>
+        <separator/>
+        <filter name="kurang" string="Kurang" domain="[('status', '=', 'kurang')]"/>
+        <filter name="perlu_diperiksa" string="Perlu Diperiksa" domain="[('status', '=', 'perlu_diperiksa')]"/>
+        <separator/>
+        <filter name="tanggal" string="Tanggal Produksi" date="tanggal_target"/>
+        <filter name="group_rencana" string="Rencana" context="{'group_by': 'rencana_id'}"/>
+        <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_kebutuhan_bahan" model="ir.actions.act_window">
+    <field name="name">Kebutuhan Bahan</field>
+    <field name="res_model">bakeslane.kebutuhan.bahan</field>
+    <field name="view_mode">tree,form</field>
+    <field name="search_view_id" ref="view_kebutuhan_bahan_search"/>
+    <field name="context">{'search_default_terbaru': 1, 'search_default_group_rencana': 1, 'create': False}</field>
+    <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'tree', 'view_id': ref('view_kebutuhan_bahan_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_kebutuhan_bahan_form')})]"/>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Belum ada kebutuhan bahan</p>
+      <p>Kebutuhan bahan dihitung otomatis setelah rencana produksi disetujui.</p>
+    </field>
+  </record>
+
+  <record id="view_rencana_list" model="ir.ui.view">
+    <field name="name">bakeslane.planning.rencana.list</field>
+    <field name="model">bakeslane.rencana.produksi</field>
+    <field name="arch" type="xml">
+      <tree string="Rencana Produksi" create="0" delete="0" decoration-info="status == 'draft'">
+        <field name="kode"/>
+        <field name="versi"/>
+        <field name="tanggal_target"/>
+        <field name="jumlah_produk"/>
+        <field name="jumlah_tidak_dapat" optional="show"/>
+        <field name="jumlah_disesuaikan" optional="show"/>
+        <field name="pembuat_id"/>
+        <field name="dibuat_pada" optional="hide"/>
+        <field name="penyetuju_id"/>
+        <field name="waktu_persetujuan"/>
+        <field name="fase" optional="show"/>
+        <field name="status" widget="badge" decoration-info="status == 'draft'" decoration-success="status == 'disetujui'"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_rencana_form" model="ir.ui.view">
+    <field name="name">bakeslane.planning.rencana.form</field>
+    <field name="model">bakeslane.rencana.produksi</field>
+    <field name="arch" type="xml">
+      <form string="Rencana Produksi" create="0" delete="0">
+        <header>
+          <button name="action_setujui" type="object" string="Setujui" class="btn-primary"
+                  invisible="status != 'draft'"
+                  confirm="Rencana akan disetujui, dikunci, dan kebutuhan bahan dihitung. Lanjutkan?"/>
+          <button name="action_hitung_kebutuhan" type="object" string="Hitung Ulang Kebutuhan"
+                  invisible="status != 'disetujui'"/>
+          <field name="status" widget="statusbar" statusbar_visible="draft,disetujui"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="kode"/></h1>
+          </div>
+          <div class="alert alert-warning" role="alert" invisible="not catatan_penyusunan">
+            <field name="catatan_penyusunan"/>
+          </div>
+          <div class="alert alert-info" role="alert" invisible="status != 'draft'">
+            Tinjau usulan. Bila jumlah final diubah dari usulan sistem, alasan wajib diisi.
+            Ramalan dasar tidak berubah oleh penyesuaian ini.
+          </div>
+          <group>
+            <group>
+              <field name="tanggal_target"/>
+              <field name="versi"/>
+              <field name="rencana_sebelumnya_id" invisible="not rencana_sebelumnya_id"/>
+              <field name="fase"/>
+            </group>
+            <group>
+              <field name="pembuat_id"/>
+              <field name="dibuat_pada"/>
+              <field name="penyetuju_id" invisible="status != 'disetujui'"/>
+              <field name="waktu_persetujuan" invisible="status != 'disetujui'"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Usulan Produk" name="usulan">
+              <field name="detail_ids" readonly="status != 'draft'">
+                <tree editable="bottom" create="0" delete="0"
+                      decoration-muted="status_usulan == 'tidak_dapat_dihitung'"
+                      decoration-warning="status_usulan == 'disesuaikan'">
+                  <field name="kelompok_id" optional="show"/>
+                  <field name="item_id"/>
+                  <field name="ramalan_kelompok" optional="show"/>
+                  <field name="ramalan_periode" optional="show"/>
+                  <field name="ramalan_n" optional="hide"/>
+                  <field name="proporsi_snapshot"/>
+                  <field name="ramalan_produk"/>
+                  <field name="stok_layak_snapshot"/>
+                  <field name="kebutuhan_bersih" optional="show"/>
+                  <field name="reject_rate_label"/>
+                  <field name="kelipatan_snapshot"/>
+                  <field name="jumlah_usulan" sum="Total Usulan"/>
+                  <field name="jumlah_final" sum="Total Final"/>
+                  <field name="alasan"/>
+                  <field name="status_usulan" widget="badge" decoration-success="status_usulan == 'dihitung'"
+                         decoration-warning="status_usulan == 'disesuaikan'"
+                         decoration-danger="status_usulan == 'tidak_dapat_dihitung'"/>
+                  <field name="sumber_keputusan" optional="hide"/>
+                  <field name="resep_id" optional="show"/>
+                  <field name="konteks_event_label" optional="show"/>
+                  <field name="keterangan" optional="show"/>
+                </tree>
+              </field>
+            </page>
+            <page string="Dasar Perhitungan" name="dasar">
+              <p class="text-muted">
+                R = ramalan kelompok × proporsi; N = max(0, R − S); usulan = ⌈N / (1 − r) / k⌉ × k.
+                Reject rate r dari batch produksi lengkap sebelum tanggal produksi; stok S = saldo seluruh lokasi.
+              </p>
+              <field name="dasar_ids" context="{'tree_view_ref': 'bakeslane_planning.view_detail_rencana_dasar_list'}"/>
+            </page>
+            <page string="Kebutuhan Bahan" name="kebutuhan">
+              <p class="text-muted" invisible="status == 'disetujui'">
+                Kebutuhan bahan dihitung setelah rencana disetujui.
+              </p>
+              <group invisible="status != 'disetujui'">
+                <field name="versi_hitung_terakhir"/>
+              </group>
+              <field name="kebutuhan_terbaru_ids" context="{'tree_view_ref': 'bakeslane_planning.view_kebutuhan_bahan_list'}"/>
+            </page>
+            <page string="Persetujuan" name="persetujuan">
+              <group>
+                <field name="alasan" readonly="status != 'draft'"/>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_rencana_search" model="ir.ui.view">
+    <field name="name">bakeslane.planning.rencana.search</field>
+    <field name="model">bakeslane.rencana.produksi</field>
+    <field name="arch" type="xml">
+      <search string="Cari Rencana">
+        <field name="kode"/>
+        <field name="tanggal_target"/>
+        <filter name="draft" string="Draft" domain="[('status', '=', 'draft')]"/>
+        <filter name="disetujui" string="Disetujui" domain="[('status', '=', 'disetujui')]"/>
+        <separator/>
+        <filter name="tanggal" string="Tanggal Produksi" date="tanggal_target"/>
+        <filter name="group_tanggal" string="Tanggal Produksi" context="{'group_by': 'tanggal_target:day'}"/>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_rencana" model="ir.actions.act_window">
+    <field name="name">Rencana Produksi</field>
+    <field name="res_model">bakeslane.rencana.produksi</field>
+    <field name="view_mode">tree,form</field>
+    <field name="search_view_id" ref="view_rencana_search"/>
+    <field name="context">{'create': False}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Belum ada rencana produksi</p>
+      <p>Gunakan menu Susun Rencana untuk menyusun usulan dari ramalan yang sudah diterbitkan.</p>
+    </field>
+  </record>
+
+  <record id="view_susun_wizard_form" model="ir.ui.view">
+    <field name="name">bakeslane.planning.susun.wizard.form</field>
+    <field name="model">bakeslane.planning.susun.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Susun Rencana Produksi">
+        <p class="text-muted">
+          Pilih tanggal produksi. Sistem menyusun usulan per produk dari ramalan dasar yang sudah diterbitkan,
+          proporsi yang disetujui, stok, reject rate, kelipatan produksi, dan resep aktif.
+        </p>
+        <group>
+          <field name="tanggal_target"/>
+          <field name="ringkasan"/>
+        </group>
+        <footer>
+          <button name="action_susun" type="object" string="Susun Usulan" class="btn-primary"/>
+          <button string="Batal" special="cancel" class="btn-secondary"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_susun_rencana" model="ir.actions.act_window">
+    <field name="name">Susun Rencana</field>
+    <field name="res_model">bakeslane.planning.susun.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+  </record>
+
+  <record id="view_laporan_rekomendasi_list_reject" model="ir.ui.view">
+    <field name="name">bakeslane.laporan.rekomendasi.list.reject</field>
+    <field name="model">bakeslane.detail.rencana</field>
+    <field name="inherit_id" ref="bakeslane_analytics.view_laporan_rekomendasi_list"/>
+    <field name="arch" type="xml">
+      <field name="reject_rate_snapshot" position="replace">
+        <field name="reject_rate_label"/>
+      </field>
+    </field>
+  </record>
+</odoo>

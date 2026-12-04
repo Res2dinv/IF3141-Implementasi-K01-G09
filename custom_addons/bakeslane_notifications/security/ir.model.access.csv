@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+notification_admin,Notification admin,bakeslane_contracts.model_bakeslane_notifikasi,bakeslane_contracts.group_admin,1,0,0,0
+recipient_admin,Recipient admin,bakeslane_contracts.model_bakeslane_penerima_notifikasi,bakeslane_contracts.group_admin,1,0,0,0
+dashboard_admin,Dashboard admin,model_bakeslane_operational_dashboard,bakeslane_contracts.group_admin,1,1,1,1
