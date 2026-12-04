@@ -1,16 +1,19 @@
 <odoo>
     <record id="audit_list" model="ir.ui.view">
         <field name="name">bakeslane.audit.list</field><field name="model">bakeslane.catatan.sistem</field>
-        <field name="arch" type="xml"><tree create="false" edit="false" delete="false"><field name="mulai"/><field name="pengguna_id"/><field name="event_label"/><field name="action"/><field name="object_model"/><field name="object_id"/><field name="result_label"/><field name="scope"/></tree></field>
+        <field name="arch" type="xml">
+<tree create="false" edit="false" delete="false"><field name="mulai"/><field name="pengguna_id"/><field name="event_label"/><field name="action"/><field name="object_model"/><field name="object_id"/><field name="result_label"/><field name="scope"/></tree></field>
     </record>
     <record id="audit_form" model="ir.ui.view">
         <field name="name">bakeslane.audit.form</field><field name="model">bakeslane.catatan.sistem</field>
-        <field name="arch" type="xml"><form create="false" edit="false" delete="false"><sheet><group><field name="mulai"/><field name="pengguna_id"/><field name="event_label"/><field name="event_code"/><field name="action"/><field name="object_model"/><field name="object_id"/><field name="result_label"/><field name="scope"/><field name="payload" readonly="1"/></group></sheet></form></field>
+        <field name="arch" type="xml">
+<form create="false" edit="false" delete="false"><sheet><group><field name="mulai"/><field name="pengguna_id"/><field name="event_label"/><field name="event_code"/><field name="action"/><field name="object_model"/><field name="object_id"/><field name="result_label"/><field name="scope"/><field name="payload" readonly="1"/></group></sheet></form></field>
     </record>
     <record id="audit_search" model="ir.ui.view">
         <field name="name">bakeslane.audit.search</field><field name="model">bakeslane.catatan.sistem</field>
-        <field name="arch" type="xml"><search><field name="mulai"/><field name="pengguna_id"/><field name="event_code"/><field name="object_model"/><field name="object_id"/><field name="status"/><field name="scope"/></search></field>
+        <field name="arch" type="xml">
+<search><field name="mulai"/><field name="pengguna_id"/><field name="event_code"/><field name="object_model"/><field name="object_id"/><field name="status"/><field name="scope"/></search></field>
     </record>
-    <record id="audit_action" model="ir.actions.act_window"><field name="name">Layar penelusuran log aktivitas dan galat</field><field name="res_model">bakeslane.catatan.sistem</field><field name="view_mode">tree,form</field><field name="search_view_id" ref="audit_search"/><field name="domain">[('jenis','=','audit')]</field><field name="help" type="html"><p class="o_view_nocontent_smiling_face">Tidak ada log yang sesuai.</p></field></record>
+    <record id="audit_action" model="ir.actions.act_window"><field name="name">Penelusuran log aktivitas dan galat</field><field name="res_model">bakeslane.catatan.sistem</field><field name="view_mode">tree,form</field><field name="search_view_id" ref="audit_search"/><field name="domain">[('jenis','=','audit')]</field><field name="help" type="html"><p class="o_view_nocontent_smiling_face">Tidak ada log yang sesuai.</p></field></record>
     <menuitem id="audit_menu" name="Aktivitas dan Galat" parent="bakeslane_contracts.menu_root" action="audit_action" groups="bakeslane_contracts.group_admin,bakeslane_contracts.group_developer"/>
 </odoo>

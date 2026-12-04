@@ -1,11 +1,13 @@
 <odoo>
   <record id="view_reject_list" model="ir.ui.view"><field name="name">bakeslane.reject.list</field><field name="model">bakeslane.catatan.reject</field>
-    <field name="arch" type="xml"><tree string="Produk Reject" decoration-success="status == 'confirmed'" decoration-muted="status == 'cancelled'">
+    <field name="arch" type="xml">
+<tree string="Produk Reject" decoration-success="status == 'confirmed'" decoration-muted="status == 'cancelled'">
       <field name="kode"/><field name="waktu"/><field name="item_id"/><field name="batch_id"/><field name="tahap"/>
       <field name="jumlah_dasar"/><field name="kategori"/><field name="alasan"/><field name="petugas_id"/><field name="status"/>
     </tree></field></record>
   <record id="view_reject_form" model="ir.ui.view"><field name="name">bakeslane.reject.form</field><field name="model">bakeslane.catatan.reject</field>
-    <field name="arch" type="xml"><form string="Pencatatan Produk Reject">
+    <field name="arch" type="xml">
+<form string="Pencatatan Produk Reject">
       <header><button name="action_konfirmasi" type="object" string="Konfirmasi Reject" class="oe_highlight" invisible="status != 'draft' or tahap != 'persediaan'" confirm="Konfirmasi pengurangan stok lot?"/>
         <button name="action_batalkan" type="object" string="Batalkan Draft" invisible="status != 'draft'"/><field name="status" readonly="1"/></header>
       <sheet><div class="oe_title"><h1><field name="kode" readonly="status != 'draft'"/></h1></div>
@@ -26,7 +28,8 @@
       </sheet>
     </form></field></record>
   <record id="view_reject_search" model="ir.ui.view"><field name="name">bakeslane.reject.search</field><field name="model">bakeslane.catatan.reject</field>
-    <field name="arch" type="xml"><search><field name="kode"/><field name="item_id"/><field name="batch_id"/><field name="kategori"/><field name="status"/><field name="waktu"/>
+    <field name="arch" type="xml">
+<search><field name="kode"/><field name="item_id"/><field name="batch_id"/><field name="kategori"/><field name="status"/><field name="waktu"/>
       <filter name="awal" string="Pemeriksaan Awal" domain="[('tahap', '=', 'awal')]"/><filter name="persediaan" string="Setelah Masuk Persediaan" domain="[('tahap', '=', 'persediaan')]"/>
       <filter name="confirmed" string="Terkonfirmasi" domain="[('status', '=', 'confirmed')]"/><filter name="periode" string="Periode" date="waktu"/>
       <separator/><filter name="tahap" string="Tahap Reject" context="{'group_by':'tahap'}"/><filter name="category" string="Kategori" context="{'group_by':'kategori'}"/>

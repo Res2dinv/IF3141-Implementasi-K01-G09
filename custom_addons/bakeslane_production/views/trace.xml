@@ -1,14 +1,17 @@
 <odoo>
   <record id="view_movement_list" model="ir.ui.view"><field name="name">bakeslane.production.movement.list</field><field name="model">bakeslane.baris.mutasi</field>
-    <field name="arch" type="xml"><tree string="Mutasi Stok" create="0" edit="0" delete="0"><field name="posting_id"/><field name="waktu_kejadian"/><field name="item_id"/>
+    <field name="arch" type="xml">
+<tree string="Mutasi Stok" create="0" edit="0" delete="0"><field name="posting_id"/><field name="waktu_kejadian"/><field name="item_id"/>
       <field name="lokasi_id"/><field name="lot_id"/><field name="jumlah_bertanda" sum="Perubahan Bersih"/></tree></field></record>
   <record id="view_movement_search" model="ir.ui.view"><field name="name">bakeslane.production.movement.search</field><field name="model">bakeslane.baris.mutasi</field>
-    <field name="arch" type="xml"><search><field name="item_id"/><field name="lokasi_id"/><field name="lot_id"/>
+    <field name="arch" type="xml">
+<search><field name="item_id"/><field name="lokasi_id"/><field name="lot_id"/>
       <filter name="produk" string="Produk / Bahan" context="{'group_by':'item_id'}"/><filter name="lokasi" string="Lokasi" context="{'group_by':'lokasi_id'}"/>
       <filter name="lot" string="Lot" context="{'group_by':'lot_id'}"/></search></field></record>
   <record id="action_movement" model="ir.actions.act_window"><field name="name">Mutasi Stok</field><field name="res_model">bakeslane.baris.mutasi</field><field name="view_mode">tree</field></record>
   <record id="view_plan_line_list" model="ir.ui.view"><field name="name">bakeslane.production.plan.list</field><field name="model">bakeslane.detail.rencana</field>
-    <field name="arch" type="xml"><tree create="0" edit="0" delete="0"><field name="rencana_id" string="Rencana"/><field name="item_id" string="Produk"/>
+    <field name="arch" type="xml">
+<tree create="0" edit="0" delete="0"><field name="rencana_id" string="Rencana"/><field name="item_id" string="Produk"/>
       <field name="resep_id" string="Resep"/><field name="jumlah_final" string="Jumlah Ditetapkan"/><field name="status_usulan" string="Status"/></tree></field></record>
   <record id="action_plan" model="ir.actions.act_window"><field name="name">Rencana Produksi Harian</field><field name="res_model">bakeslane.detail.rencana</field><field name="view_mode">tree</field>
     <field name="domain">[('rencana_id.status', '=', 'disetujui'), ('jumlah_final', '&gt;', 0), ('item_id.jenis', '=', 'produk_jadi'), ('resep_id.status', '=', 'aktif')]</field></record>

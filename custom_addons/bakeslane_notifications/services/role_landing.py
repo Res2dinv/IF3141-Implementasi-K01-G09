@@ -13,9 +13,7 @@ class RoleLandingService(models.AbstractModel):
             "|", ("selesai", "=", False), ("selesai", ">", now)])
         group_ids = set(assignments.mapped("group_id").filtered("bakeslane_aktif").ids) if user.active else set()
         choices = (
-            ("bakeslane_contracts.group_admin", "bakeslane_notifications.dashboard_action"),
-            ("bakeslane_contracts.group_owner", "bakeslane_access.landing_action"),
-            ("bakeslane_contracts.group_staff", "bakeslane_access.landing_action"),
+            ("bakeslane_contracts.group_admin", "bakeslane_notifications.recipient_action"),
             ("bakeslane_contracts.group_developer", "bakeslane_audit.audit_action"),
         )
         action = False
