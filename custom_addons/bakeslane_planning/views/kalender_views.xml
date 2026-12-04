@@ -1,0 +1,98 @@
+<odoo>
+  <record id="view_kalender_event_list" model="ir.ui.view">
+    <field name="name">bakeslane.kalender.event.list</field>
+    <field name="model">bakeslane.kalender.event</field>
+    <field name="arch" type="xml">
+      <tree string="Kalender Event" delete="0" decoration-muted="not aktif" decoration-danger="hari_tutup and aktif">
+        <field name="kode"/>
+        <field name="nama"/>
+        <field name="kategori"/>
+        <field name="mulai"/>
+        <field name="sampai"/>
+        <field name="hari_tutup"/>
+        <field name="aktif" widget="boolean_toggle" readonly="1"/>
+        <field name="pengguna_id" optional="hide"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_kalender_event_form" model="ir.ui.view">
+    <field name="name">bakeslane.kalender.event.form</field>
+    <field name="model">bakeslane.kalender.event</field>
+    <field name="arch" type="xml">
+      <form string="Event Kalender" delete="0" duplicate="0">
+        <header>
+          <button name="action_nonaktifkan" type="object" string="Nonaktifkan" invisible="not id or not aktif"
+                  confirm="Nonaktifkan event ini? Event tidak lagi dipakai sebagai konteks ramalan."/>
+          <button name="action_aktifkan" type="object" string="Aktifkan" class="btn-primary"
+                  invisible="not id or aktif"/>
+        </header>
+        <sheet>
+          <widget name="web_ribbon" title="Nonaktif" bg_color="text-bg-secondary" invisible="aktif"/>
+          <div class="oe_title">
+            <label for="nama"/>
+            <h1><field name="nama" placeholder="mis. Lebaran, Bazar Kampus"/></h1>
+          </div>
+          <group>
+            <group string="Periode">
+              <field name="kategori"/>
+              <field name="mulai"/>
+              <field name="sampai"/>
+              <field name="hari_tutup"/>
+            </group>
+            <group string="Informasi Sistem">
+              <field name="kode"/>
+              <field name="sumber"/>
+              <field name="versi"/>
+              <field name="pengguna_id"/>
+              <field name="aktif" readonly="1"/>
+            </group>
+          </group>
+          <group string="Catatan Pengaruh">
+            <field name="catatan" nolabel="1" colspan="2"
+                   placeholder="Perkiraan pengaruh event terhadap penjualan (konteks, bukan pengali)."/>
+          </group>
+          <div class="alert alert-info" role="status">
+            Event hanya menjadi konteks pada ramalan dan tidak mengubah nilai ramalan.
+            Hari yang ditandai <b>Hari Tutup</b> dilewati saat mengumpulkan observasi.
+            Riwayat perubahan dicatat di log audit (nilai sebelum/sesudah).
+          </div>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_kalender_event_search" model="ir.ui.view">
+    <field name="name">bakeslane.kalender.event.search</field>
+    <field name="model">bakeslane.kalender.event</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="nama"/>
+        <field name="kode"/>
+        <field name="kategori"/>
+        <filter name="aktif" string="Aktif" domain="[('aktif', '=', True)]"/>
+        <filter name="nonaktif" string="Nonaktif" domain="[('aktif', '=', False)]"/>
+        <separator/>
+        <filter name="hari_tutup" string="Hari Tutup" domain="[('hari_tutup', '=', True)]"/>
+        <separator/>
+        <filter name="periode" string="Tanggal Mulai" date="mulai"/>
+        <group>
+          <filter name="by_kategori" string="Kategori" context="{'group_by': 'kategori'}"/>
+          <filter name="by_bulan" string="Bulan" context="{'group_by': 'mulai:month'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_kalender_event" model="ir.actions.act_window">
+    <field name="name">Kalender Event</field>
+    <field name="res_model">bakeslane.kalender.event</field>
+    <field name="view_mode">tree,form</field>
+    <field name="search_view_id" ref="view_kalender_event_search"/>
+    <field name="context">{'search_default_aktif': 1}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Belum ada event kalender.</p>
+      <p>Catat hari besar, hari libur, atau event lain sebagai konteks ramalan. Tandai hari tutup agar dilewati.</p>
+    </field>
+  </record>
+</odoo>

@@ -1,0 +1,21 @@
+{
+    'name': 'Bakeslane Analytics',
+    'summary': 'F-13 Dashboard & estimasi bahan, F-14 evaluasi & laporan, F-15 ulasan',
+    'description': 'Lihat README.md di folder addon.',
+    'version': '17.0.2.0.0',
+    'license': 'LGPL-3',
+    'author': 'IF3141 K01 G09',
+    'depends': ['bakeslane_inventory', 'bakeslane_production', 'bakeslane_pos'],
+    'data': [
+        'security/ir.model.access.csv',
+        'security/rules.xml',
+        'views/ulasan_views.xml',
+        'views/dashboard_views.xml',
+        'views/evaluasi_views.xml',
+        'views/laporan_views.xml',
+        'views/menu.xml',
+    ],
+    'installable': True,
+    'auto_install': False,
+    'application': False,
+}

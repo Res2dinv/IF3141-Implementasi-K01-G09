@@ -1,0 +1,94 @@
+<odoo>
+  <record id="view_proporsi_list" model="ir.ui.view">
+    <field name="name">bakeslane.planning.proporsi.list</field>
+    <field name="model">bakeslane.proporsi.produk</field>
+    <field name="arch" type="xml">
+      <tree string="Proporsi Produk" editable="bottom" delete="0"
+            decoration-danger="status == 'draft' and not total_valid"
+            decoration-muted="status == 'disetujui' and berlaku_sampai">
+        <header>
+          <button name="action_setujui" type="object" string="Setujui Proporsi" class="btn-primary"/>
+        </header>
+        <field name="kelompok_id" readonly="1" force_save="1"/>
+        <field name="item_id" readonly="status != 'draft'" options="{'no_create': True}"/>
+        <field name="proporsi" sum="Total (%)" readonly="status != 'draft'"/>
+        <field name="berlaku_mulai" readonly="status != 'draft'"/>
+        <field name="berlaku_sampai"/>
+        <field name="nomor_versi"/>
+        <field name="total_kelompok"/>
+        <field name="total_valid" column_invisible="1"/>
+        <field name="peringatan_total" decoration-danger="not total_valid" decoration-success="total_valid"/>
+        <field name="status" widget="badge" decoration-info="status == 'draft'" decoration-success="status == 'disetujui'"/>
+        <field name="pengguna_id" optional="hide"/>
+        <field name="waktu_persetujuan" optional="hide"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_proporsi_form" model="ir.ui.view">
+    <field name="name">bakeslane.planning.proporsi.form</field>
+    <field name="model">bakeslane.proporsi.produk</field>
+    <field name="arch" type="xml">
+      <form string="Proporsi Produk" delete="0">
+        <header>
+          <button name="action_setujui" type="object" string="Setujui Proporsi Kelompok" class="btn-primary"
+                  invisible="status != 'draft'"
+                  confirm="Seluruh proporsi draft kelompok ini akan disetujui dan dikunci. Lanjutkan?"/>
+          <field name="status" widget="statusbar" statusbar_visible="draft,disetujui"/>
+        </header>
+        <sheet>
+          <div class="alert alert-danger" role="alert" invisible="status != 'draft' or total_valid">
+            <field name="peringatan_total" readonly="1"/>. Proporsi tidak dapat disetujui sebelum total kelompok 100%.
+          </div>
+          <group>
+            <group>
+              <field name="item_id" readonly="status != 'draft'" options="{'no_create': True}"/>
+              <field name="kelompok_id" readonly="1" force_save="1"/>
+              <field name="proporsi" readonly="status != 'draft'"/>
+              <field name="total_kelompok"/>
+              <field name="total_valid" invisible="1"/>
+            </group>
+            <group>
+              <field name="nomor_versi"/>
+              <field name="berlaku_mulai" readonly="status != 'draft'"/>
+              <field name="berlaku_sampai"/>
+              <field name="pengguna_id"/>
+              <field name="waktu_persetujuan"/>
+            </group>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_proporsi_search" model="ir.ui.view">
+    <field name="name">bakeslane.planning.proporsi.search</field>
+    <field name="model">bakeslane.proporsi.produk</field>
+    <field name="arch" type="xml">
+      <search string="Cari Proporsi">
+        <field name="item_id"/>
+        <field name="kelompok_id"/>
+        <filter name="draft" string="Draft" domain="[('status', '=', 'draft')]"/>
+        <filter name="disetujui" string="Disetujui" domain="[('status', '=', 'disetujui')]"/>
+        <filter name="aktif" string="Draft dan Masih Berlaku"
+                domain="['|', ('status', '=', 'draft'), ('berlaku_sampai', '=', False)]"/>
+        <separator/>
+        <filter name="group_kelompok" string="Kelompok" context="{'group_by': 'kelompok_id'}"/>
+        <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_proporsi" model="ir.actions.act_window">
+    <field name="name">Proporsi Produk</field>
+    <field name="res_model">bakeslane.proporsi.produk</field>
+    <field name="view_mode">tree,form</field>
+    <field name="search_view_id" ref="view_proporsi_search"/>
+    <field name="context">{'search_default_aktif': 1, 'search_default_group_kelompok': 1, 'search_default_group_status': 1}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Tetapkan proporsi produk per kelompok</p>
+      <p>Jumlah proporsi produk dalam satu kelompok harus 100% sebelum dapat disetujui.
+         Proporsi yang disetujui dipakai untuk membagi ramalan kelompok menjadi usulan per produk.</p>
+    </field>
+  </record>
+</odoo>

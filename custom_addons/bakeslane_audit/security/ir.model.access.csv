@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+audit_admin,Audit admin,bakeslane_contracts.model_bakeslane_catatan_sistem,bakeslane_contracts.group_admin,1,0,0,0
+audit_developer,Audit developer,bakeslane_contracts.model_bakeslane_catatan_sistem,bakeslane_contracts.group_developer,1,0,0,0

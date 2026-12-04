@@ -1,0 +1,14 @@
+<odoo>
+  <menuitem id="menu_peramalan" name="Peramalan" parent="bakeslane_contracts.menu_root" sequence="50"
+            groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin"/>
+  <menuitem id="menu_ramalan_hitung" name="Hitung Ramalan" parent="menu_peramalan" action="action_ramalan_wizard" sequence="10"/>
+  <menuitem id="menu_ramalan_daftar" name="Daftar Ramalan" parent="menu_peramalan" action="action_ramalan" sequence="20"/>
+  <menuitem id="menu_kalender_event" name="Kalender Event" parent="menu_peramalan" action="action_kalender_event" sequence="30"/>
+
+  <menuitem id="menu_perencanaan" name="Perencanaan" parent="bakeslane_contracts.menu_root" sequence="55"
+            groups="bakeslane_contracts.group_owner,bakeslane_contracts.group_admin"/>
+  <menuitem id="menu_proporsi" name="Proporsi Produk" parent="menu_perencanaan" action="action_proporsi" sequence="10"/>
+  <menuitem id="menu_susun_rencana" name="Susun Rencana" parent="menu_perencanaan" action="action_susun_rencana" sequence="20"/>
+  <menuitem id="menu_rencana" name="Rencana Produksi" parent="menu_perencanaan" action="action_rencana" sequence="30"/>
+  <menuitem id="menu_kebutuhan_bahan" name="Kebutuhan Bahan" parent="menu_perencanaan" action="action_kebutuhan_bahan" sequence="40"/>
+</odoo>

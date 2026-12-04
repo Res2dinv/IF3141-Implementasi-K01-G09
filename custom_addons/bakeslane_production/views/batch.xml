@@ -1,0 +1,48 @@
+<odoo>
+  <record id="view_batch_list" model="ir.ui.view">
+    <field name="name">bakeslane.batch.list</field><field name="model">bakeslane.batch.produksi</field>
+    <field name="arch" type="xml"><tree string="Batch Produksi" decoration-success="status == 'posted'">
+      <field name="kode"/><field name="waktu_mulai"/><field name="item_id"/><field name="resep_id"/>
+      <field name="total_hasil"/><field name="lolos_awal"/><field name="gagal_awal"/><field name="reject_label"/><field name="status"/>
+    </tree></field>
+  </record>
+  <record id="view_batch_form" model="ir.ui.view">
+    <field name="name">bakeslane.batch.form</field><field name="model">bakeslane.batch.produksi</field>
+    <field name="arch" type="xml"><form string="Pencatatan Batch Produksi">
+      <header><button name="action_isi_bahan" type="object" string="Isi Bahan dari Resep" invisible="status != 'draft'"/>
+        <button name="action_bukukan" type="object" string="Bukukan Batch" class="oe_highlight" invisible="status != 'draft'" confirm="Bukukan pemakaian aktual dan hasil produksi? Transaksi yang dibukukan tidak dapat diedit."/>
+        <field name="status" readonly="1"/></header>
+      <sheet><div class="oe_title"><h1><field name="kode" readonly="status != 'draft'"/></h1></div>
+        <group><group><field name="detail_rencana_id" readonly="status != 'draft'" domain="[('rencana_id.status', '=', 'disetujui'), ('jumlah_final', '&gt;', 0), ('item_id.jenis', '=', 'produk_jadi'), ('resep_id.status', '=', 'aktif')]" options="{'no_create': True}"/>
+          <field name="item_id" readonly="status != 'draft'" domain="[('jenis', '=', 'produk_jadi'), ('aktif', '=', True)]" options="{'no_create': True}"/>
+          <field name="resep_id" readonly="status != 'draft'" domain="[('item_id', '=', item_id), ('status', '=', 'aktif')]" options="{'no_create': True}"/>
+          <field name="versi_resep" invisible="status == 'draft'"/><field name="lokasi_id" readonly="status != 'draft'" options="{'no_create': True}"/>
+        </group><group><field name="waktu_mulai" readonly="status != 'draft'"/><field name="waktu_selesai" readonly="status != 'draft'"/>
+          <field name="pengguna_id"/><field name="data_lengkap" invisible="status == 'draft'"/></group></group>
+        <group string="Hasil Pemeriksaan Kualitas"><group><field name="total_hasil" readonly="status != 'draft'"/>
+          <field name="lolos_awal" readonly="status != 'draft'"/><field name="gagal_awal" readonly="status != 'draft'"/>
+        </group><group><field name="kategori_reject" readonly="status != 'draft'" required="gagal_awal > 0"/>
+          <field name="alasan_reject" readonly="status != 'draft'" required="gagal_awal > 0"/><field name="reject_label"/></group></group>
+        <notebook><page string="Bahan dan Kebutuhan"><group string="Kebutuhan Teoritis Berdasarkan Resep" col="1"><field name="kebutuhan_bahan" nolabel="1"/></group>
+          <separator string="Pemakaian Aktual — dasar pengurangan stok"/>
+          <field name="pemakaian_ids" readonly="status != 'draft'" context="{'default_batch_id': id}">
+            <tree editable="bottom"><field name="item_id" domain="[('jenis', '=', 'bahan_baku')]" options="{'no_create': True}"/>
+              <field name="lokasi_id" options="{'no_create': True}"/><field name="jumlah"/><field name="satuan_id" options="{'no_create': True}"/>
+              <field name="saldo_tersedia"/><field name="faktor_dasar_snapshot"/></tree>
+          </field>
+        </page><page string="Ringkasan Pembukuan" invisible="status == 'draft'">
+          <p>Stok bahan berkurang sesuai pemakaian aktual. Hanya produk lolos awal yang masuk stok layak jual. Reject awal tidak mengurangi produk jadi lagi.</p>
+          <field name="posting_ids" readonly="1"><tree create="0" delete="0"><field name="waktu_pembukuan"/><field name="pengguna_id"/></tree></field>
+          <field name="reject_ids" readonly="1"><tree create="0" delete="0"><field name="kode"/><field name="tahap"/><field name="jumlah_dasar"/><field name="kategori"/><field name="alasan"/><field name="status"/></tree></field>
+        </page></notebook>
+      </sheet>
+    </form></field>
+  </record>
+  <record id="view_batch_search" model="ir.ui.view"><field name="name">bakeslane.batch.search</field><field name="model">bakeslane.batch.produksi</field>
+    <field name="arch" type="xml"><search><field name="kode"/><field name="item_id"/><field name="resep_id"/><field name="waktu_mulai"/><field name="status"/>
+      <filter name="draft" string="Draft" domain="[('status', '=', 'draft')]"/><filter name="posted" string="Dibukukan" domain="[('status', '=', 'posted')]"/>
+      <filter name="periode" string="Periode Produksi" date="waktu_mulai"/><filter name="valid" string="Valid untuk Perencanaan" domain="[('data_lengkap', '=', True)]"/>
+      <separator/><filter name="produk" string="Produk" context="{'group_by':'item_id'}"/></search></field>
+  </record>
+  <record id="action_batch" model="ir.actions.act_window"><field name="name">Batch Produksi</field><field name="res_model">bakeslane.batch.produksi</field><field name="view_mode">tree,form</field></record>
+</odoo>

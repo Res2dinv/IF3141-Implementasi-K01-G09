@@ -1,0 +1,281 @@
+<odoo>
+    <record id="view_item_list" model="ir.ui.view">
+        <field name="name">bakeslane.item.persediaan.list</field>
+        <field name="model">bakeslane.item.persediaan</field>
+        <field name="arch" type="xml">
+            <tree string="Item Persediaan" decoration-muted="not aktif">
+                <field name="kode"/>
+                <field name="nama"/>
+                <field name="jenis"/>
+                <field name="satuan_id"/>
+                <field name="kelompok_id"/>
+                <field name="saldo_total"/>
+                <field name="batas_minimum"/>
+                <field name="layak_ramalan"/>
+                <field name="aktif"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_item_form" model="ir.ui.view">
+        <field name="name">bakeslane.item.persediaan.form</field>
+        <field name="model">bakeslane.item.persediaan</field>
+        <field name="arch" type="xml">
+            <form string="Master Item Persediaan">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="nama" placeholder="Nama Bahan / Produk"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="kode"/>
+                            <field name="jenis"/>
+                            <field name="satuan_id" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                            <field name="aktif"/>
+                        </group>
+                        <group>
+                            <field name="saldo_total" readonly="1"/>
+                            <field name="batas_minimum"/>
+                            <field name="kelipatan_produksi" invisible="jenis != 'produk_jadi'"/>
+                            <field name="kelompok_id" invisible="jenis != 'produk_jadi'" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                            <field name="layak_ramalan" invisible="jenis != 'produk_jadi'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="catatan" placeholder="Catatan tambahan item"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_item_search" model="ir.ui.view">
+        <field name="name">bakeslane.item.persediaan.search</field>
+        <field name="model">bakeslane.item.persediaan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="kode"/>
+                <field name="nama"/>
+                <field name="kelompok_id"/>
+                <filter name="bahan_baku" string="Bahan Baku" domain="[('jenis', '=', 'bahan_baku')]"/>
+                <filter name="produk_jadi" string="Produk Jadi" domain="[('jenis', '=', 'produk_jadi')]"/>
+                <filter name="aktif" string="Aktif" domain="[('aktif', '=', True)]"/>
+                <filter name="nonaktif" string="Nonaktif" domain="[('aktif', '=', False)]"/>
+                <separator/>
+                <filter name="group_jenis" string="Jenis" context="{'group_by': 'jenis'}"/>
+                <filter name="group_kelompok" string="Kelompok Produk" context="{'group_by': 'kelompok_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bahan_baku" model="ir.actions.act_window">
+        <field name="name">Bahan Baku</field>
+        <field name="res_model">bakeslane.item.persediaan</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('jenis', '=', 'bahan_baku')]</field>
+        <field name="context">{'default_jenis': 'bahan_baku'}</field>
+    </record>
+
+    <record id="action_produk_jadi" model="ir.actions.act_window">
+        <field name="name">Produk Jadi</field>
+        <field name="res_model">bakeslane.item.persediaan</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('jenis', '=', 'produk_jadi')]</field>
+        <field name="context">{'default_jenis': 'produk_jadi'}</field>
+    </record>
+
+    <record id="view_satuan_list" model="ir.ui.view">
+        <field name="name">bakeslane.satuan.list</field>
+        <field name="model">bakeslane.satuan</field>
+        <field name="arch" type="xml">
+            <tree string="Satuan" editable="bottom" decoration-muted="not aktif">
+                <field name="kode"/>
+                <field name="nama"/>
+                <field name="dimensi"/>
+                <field name="aktif"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_satuan" model="ir.actions.act_window">
+        <field name="name">Satuan</field>
+        <field name="res_model">bakeslane.satuan</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_konversi_list" model="ir.ui.view">
+        <field name="name">bakeslane.konversi.satuan.list</field>
+        <field name="model">bakeslane.konversi.satuan</field>
+        <field name="arch" type="xml">
+            <tree string="Konversi Satuan" editable="bottom">
+                <field name="item_id" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                <field name="satuan_asal_id" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                <field name="satuan_tujuan_id" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                <field name="faktor"/>
+                <field name="berlaku_mulai"/>
+                <field name="berlaku_sampai"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_konversi_satuan" model="ir.actions.act_window">
+        <field name="name">Konversi Satuan</field>
+        <field name="res_model">bakeslane.konversi.satuan</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_lokasi_list" model="ir.ui.view">
+        <field name="name">bakeslane.lokasi.list</field>
+        <field name="model">bakeslane.lokasi</field>
+        <field name="arch" type="xml">
+            <tree string="Lokasi Penyimpanan" editable="bottom" decoration-muted="not aktif">
+                <field name="kode"/>
+                <field name="nama"/>
+                <field name="aktif"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_lokasi" model="ir.actions.act_window">
+        <field name="name">Lokasi Penyimpanan</field>
+        <field name="res_model">bakeslane.lokasi</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_kelompok_list" model="ir.ui.view">
+        <field name="name">bakeslane.kelompok.produk.list</field>
+        <field name="model">bakeslane.kelompok.produk</field>
+        <field name="arch" type="xml">
+            <tree string="Kelompok Produk" editable="bottom" decoration-muted="not aktif">
+                <field name="kode"/>
+                <field name="nama"/>
+                <field name="aktif"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_kelompok_produk" model="ir.actions.act_window">
+        <field name="name">Kelompok Produk</field>
+        <field name="res_model">bakeslane.kelompok.produk</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_penyuplai_list" model="ir.ui.view">
+        <field name="name">bakeslane.penyuplai.list</field>
+        <field name="model">bakeslane.penyuplai</field>
+        <field name="arch" type="xml">
+            <tree string="Penyuplai" decoration-muted="not aktif">
+                <field name="kode"/>
+                <field name="nama"/>
+                <field name="kontak"/>
+                <field name="aktif"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_penyuplai_form" model="ir.ui.view">
+        <field name="name">bakeslane.penyuplai.form</field>
+        <field name="model">bakeslane.penyuplai</field>
+        <field name="arch" type="xml">
+            <form string="Master Penyuplai">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="kode"/>
+                            <field name="nama"/>
+                            <field name="aktif"/>
+                        </group>
+                        <group>
+                            <field name="kontak"/>
+                            <field name="alamat"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_penyuplai" model="ir.actions.act_window">
+        <field name="name">Penyuplai</field>
+        <field name="res_model">bakeslane.penyuplai</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_resep_list" model="ir.ui.view">
+        <field name="name">bakeslane.resep.list</field>
+        <field name="model">bakeslane.resep</field>
+        <field name="arch" type="xml">
+            <tree string="Resep Produk" decoration-success="status == 'aktif'" decoration-muted="status == 'arsip'">
+                <field name="item_id"/>
+                <field name="nomor_versi"/>
+                <field name="hasil_acuan"/>
+                <field name="satuan_id"/>
+                <field name="berlaku_mulai"/>
+                <field name="berlaku_sampai"/>
+                <field name="status"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_resep_form" model="ir.ui.view">
+        <field name="name">bakeslane.resep.form</field>
+        <field name="model">bakeslane.resep</field>
+        <field name="arch" type="xml">
+            <form string="Resep Produk">
+                <header>
+                    <button name="action_aktifkan" type="object" string="Aktifkan Resep" class="oe_highlight" invisible="status != 'draft'" groups="bakeslane_contracts.group_admin"/>
+                    <button name="action_buat_versi_baru" type="object" string="Buat Versi Baru" invisible="status != 'aktif'" groups="bakeslane_contracts.group_admin"/>
+                    <button name="action_arsipkan" type="object" string="Arsipkan" invisible="status != 'aktif'" groups="bakeslane_contracts.group_admin"/>
+                    <field name="status" readonly="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="item_id" readonly="status != 'draft'" domain="[('jenis', '=', 'produk_jadi'), ('aktif', '=', True)]" options="{'no_create': True}"/>
+                            <field name="nomor_versi" readonly="status != 'draft'"/>
+                            <field name="hasil_acuan" readonly="status != 'draft'"/>
+                            <field name="satuan_id" readonly="status != 'draft'" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="berlaku_mulai" readonly="status != 'draft'"/>
+                            <field name="berlaku_sampai"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Komponen Bahan Baku">
+                            <field name="komponen_ids" readonly="status != 'draft'">
+                                <tree editable="bottom">
+                                    <field name="item_id" domain="[('jenis', '=', 'bahan_baku'), ('aktif', '=', True)]" options="{'no_create': True}"/>
+                                    <field name="jumlah"/>
+                                    <field name="satuan_id" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_resep_search" model="ir.ui.view">
+        <field name="name">bakeslane.resep.search</field>
+        <field name="model">bakeslane.resep</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="item_id"/>
+                <field name="nomor_versi"/>
+                <filter name="aktif" string="Aktif" domain="[('status', '=', 'aktif')]"/>
+                <filter name="draft" string="Draft" domain="[('status', '=', 'draft')]"/>
+                <filter name="arsip" string="Arsip" domain="[('status', '=', 'arsip')]"/>
+                <separator/>
+                <filter name="group_produk" string="Produk" context="{'group_by': 'item_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_resep" model="ir.actions.act_window">
+        <field name="name">Resep Produk</field>
+        <field name="res_model">bakeslane.resep</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

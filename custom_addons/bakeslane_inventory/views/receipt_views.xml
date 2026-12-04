@@ -1,0 +1,104 @@
+<odoo>
+    <record id="view_penerimaan_list" model="ir.ui.view">
+        <field name="name">bakeslane.penerimaan.bahan.list</field>
+        <field name="model">bakeslane.penerimaan.bahan</field>
+        <field name="arch" type="xml">
+            <tree string="Penerimaan Bahan" decoration-success="status == 'verified'" decoration-warning="status == 'submitted'" decoration-muted="status == 'rejected'">
+                <field name="nomor"/>
+                <field name="waktu_terima"/>
+                <field name="penyuplai_id"/>
+                <field name="nota_pesanan"/>
+                <field name="pencatat_id"/>
+                <field name="verifikator_id"/>
+                <field name="status"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_penerimaan_form" model="ir.ui.view">
+        <field name="name">bakeslane.penerimaan.bahan.form</field>
+        <field name="model">bakeslane.penerimaan.bahan</field>
+        <field name="arch" type="xml">
+            <form string="Penerimaan Bahan Baku">
+                <header>
+                    <button name="ajukan_verifikasi" type="object" string="Ajukan Verifikasi" class="oe_highlight" invisible="status != 'draft'"/>
+                    <button name="action_verifikasi" type="object" string="Verifikasi &amp; Bukukan" class="oe_highlight" invisible="status != 'submitted'" groups="bakeslane_contracts.group_admin" confirm="Verifikasi penerimaan ini dan tambahkan jumlah layak ke stok?"/>
+                    <button name="action_tolak" type="object" string="Tolak" invisible="status != 'submitted'" groups="bakeslane_contracts.group_admin"/>
+                    <field name="status" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="nomor" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="penyuplai_id" readonly="status != 'draft'" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                            <field name="nota_pesanan" readonly="status != 'draft'"/>
+                            <field name="waktu_terima" readonly="status != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="pencatat_id"/>
+                            <field name="verifikator_id" invisible="not verifikator_id"/>
+                            <field name="waktu_verifikasi" invisible="not waktu_verifikasi"/>
+                            <field name="alasan_penolakan" invisible="status == 'draft'" readonly="status in ('verified', 'rejected')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Rincian Bahan Diterima">
+                            <field name="detail_ids" readonly="status != 'draft'">
+                                <tree editable="bottom">
+                                    <field name="nomor_baris"/>
+                                    <field name="item_id" domain="[('jenis', '=', 'bahan_baku'), ('aktif', '=', True)]" options="{'no_create': True}"/>
+                                    <field name="lokasi_id" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                                    <field name="satuan_id" domain="[('aktif', '=', True)]" options="{'no_create': True}"/>
+                                    <field name="jumlah_dipesan"/>
+                                    <field name="jumlah_tiba"/>
+                                    <field name="selisih_pesanan"/>
+                                    <field name="jumlah_layak"/>
+                                    <field name="jumlah_ditolak"/>
+                                    <field name="faktor_dasar_snapshot"/>
+                                    <field name="jumlah_layak_dasar"/>
+                                    <field name="harga_satuan"/>
+                                    <field name="alasan" required="jumlah_ditolak > 0"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_penerimaan_search" model="ir.ui.view">
+        <field name="name">bakeslane.penerimaan.bahan.search</field>
+        <field name="model">bakeslane.penerimaan.bahan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="nomor"/>
+                <field name="penyuplai_id"/>
+                <field name="nota_pesanan"/>
+                <field name="pencatat_id"/>
+                <filter name="draft" string="Draft" domain="[('status', '=', 'draft')]"/>
+                <filter name="submitted" string="Menunggu Verifikasi" domain="[('status', '=', 'submitted')]"/>
+                <filter name="verified" string="Terverifikasi" domain="[('status', '=', 'verified')]"/>
+                <filter name="rejected" string="Ditolak" domain="[('status', '=', 'rejected')]"/>
+                <separator/>
+                <filter name="group_penyuplai" string="Penyuplai" context="{'group_by': 'penyuplai_id'}"/>
+                <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_penerimaan_bahan" model="ir.actions.act_window">
+        <field name="name">Penerimaan Bahan</field>
+        <field name="res_model">bakeslane.penerimaan.bahan</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_verifikasi_penerimaan" model="ir.actions.act_window">
+        <field name="name">Verifikasi Penerimaan</field>
+        <field name="res_model">bakeslane.penerimaan.bahan</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('status', '=', 'submitted')]</field>
+    </record>
+</odoo>

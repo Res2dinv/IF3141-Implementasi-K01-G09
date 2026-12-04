@@ -1,0 +1,35 @@
+<odoo>
+  <record id="view_reject_list" model="ir.ui.view"><field name="name">bakeslane.reject.list</field><field name="model">bakeslane.catatan.reject</field>
+    <field name="arch" type="xml"><tree string="Produk Reject" decoration-success="status == 'confirmed'" decoration-muted="status == 'cancelled'">
+      <field name="kode"/><field name="waktu"/><field name="item_id"/><field name="batch_id"/><field name="tahap"/>
+      <field name="jumlah_dasar"/><field name="kategori"/><field name="alasan"/><field name="petugas_id"/><field name="status"/>
+    </tree></field></record>
+  <record id="view_reject_form" model="ir.ui.view"><field name="name">bakeslane.reject.form</field><field name="model">bakeslane.catatan.reject</field>
+    <field name="arch" type="xml"><form string="Pencatatan Produk Reject">
+      <header><button name="action_konfirmasi" type="object" string="Konfirmasi Reject" class="oe_highlight" invisible="status != 'draft' or tahap != 'persediaan'" confirm="Konfirmasi pengurangan stok lot?"/>
+        <button name="action_batalkan" type="object" string="Batalkan Draft" invisible="status != 'draft'"/><field name="status" readonly="1"/></header>
+      <sheet><div class="oe_title"><h1><field name="kode" readonly="status != 'draft'"/></h1></div>
+        <div class="alert alert-info" role="status" invisible="tahap != 'awal'">Reject awal dibuat saat batch dibukukan. Produk gagal tidak masuk stok layak jual dan tidak dapat dibukukan kembali melalui formulir ini.</div>
+        <group><group><field name="item_id" readonly="status != 'draft'" domain="[('jenis', '=', 'produk_jadi')]" options="{'no_create': True}"/>
+          <field name="batch_id" readonly="status != 'draft'" domain="[('item_id', '=', item_id), ('status', '=', 'posted')]" options="{'no_create': True}"/>
+          <field name="lokasi_id" readonly="status != 'draft'" options="{'no_create': True}"/><field name="tahap"/><field name="saldo_tersedia"/>
+        </group><group><field name="jumlah_dasar" readonly="status != 'draft'"/><field name="kategori" readonly="status != 'draft'"/>
+          <field name="alasan" readonly="status != 'draft'"/><field name="waktu" readonly="status != 'draft'"/><field name="petugas_id"/>
+          <field name="jumlah_dikonfirmasi" invisible="status == 'draft'"/></group></group>
+        <separator string="Alokasi Lot Produk"/>
+        <field name="detail_ids" readonly="status != 'draft'" invisible="tahap == 'awal'" context="{'default_catatan_id': id}">
+          <tree editable="bottom"><field name="lot_id" options="{'no_create': True}"/><field name="jumlah_dasar"/><field name="saldo_lot"/><field name="jumlah_dikonfirmasi"/></tree>
+        </field>
+        <group string="Pembukuan Pengurangan Stok" invisible="status != 'confirmed' or tahap == 'awal'">
+          <field name="posting_ids" readonly="1" nolabel="1"><tree create="0" delete="0"><field name="waktu_pembukuan"/><field name="pengguna_id"/></tree></field>
+        </group>
+      </sheet>
+    </form></field></record>
+  <record id="view_reject_search" model="ir.ui.view"><field name="name">bakeslane.reject.search</field><field name="model">bakeslane.catatan.reject</field>
+    <field name="arch" type="xml"><search><field name="kode"/><field name="item_id"/><field name="batch_id"/><field name="kategori"/><field name="status"/><field name="waktu"/>
+      <filter name="awal" string="Pemeriksaan Awal" domain="[('tahap', '=', 'awal')]"/><filter name="persediaan" string="Setelah Masuk Persediaan" domain="[('tahap', '=', 'persediaan')]"/>
+      <filter name="confirmed" string="Terkonfirmasi" domain="[('status', '=', 'confirmed')]"/><filter name="periode" string="Periode" date="waktu"/>
+      <separator/><filter name="tahap" string="Tahap Reject" context="{'group_by':'tahap'}"/><filter name="category" string="Kategori" context="{'group_by':'kategori'}"/>
+    </search></field></record>
+  <record id="action_reject" model="ir.actions.act_window"><field name="name">Produk Reject</field><field name="res_model">bakeslane.catatan.reject</field><field name="view_mode">tree,form</field></record>
+</odoo>

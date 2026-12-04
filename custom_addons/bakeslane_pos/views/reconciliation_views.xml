@@ -1,0 +1,133 @@
+<odoo>
+    <record id="view_temuan_selisih_list" model="ir.ui.view">
+        <field name="name">bakeslane.temuan.selisih.list</field>
+        <field name="model">bakeslane.temuan.selisih</field>
+        <field name="arch" type="xml">
+            <tree string="Selisih Rekonsiliasi POS" create="false" edit="false" delete="false" decoration-danger="status in ('open', 'unresolved')" decoration-warning="status == 'in_progress'" decoration-success="status == 'resolved'">
+                <field name="kode"/>
+                <field name="waktu_acuan"/>
+                <field name="item_id"/>
+                <field name="lokasi_id"/>
+                <field name="nilai_sumber"/>
+                <field name="nilai_pembanding"/>
+                <field name="selisih"/>
+                <field name="status"/>
+                <field name="petugas_terakhir_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_temuan_selisih_form" model="ir.ui.view">
+        <field name="name">bakeslane.temuan.selisih.form</field>
+        <field name="model">bakeslane.temuan.selisih</field>
+        <field name="arch" type="xml">
+            <form string="Detail &amp; Tindak Lanjut Selisih Rekonsiliasi" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_buka_tindak_lanjut" type="object" string="Tindak Lanjuti Selisih" class="oe_highlight" groups="bakeslane_contracts.group_admin" invisible="status == 'resolved'"/>
+                    <field name="status"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="kode"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="status"/>
+                            <field name="waktu_acuan"/>
+                            <field name="item_id"/>
+                            <field name="lokasi_id"/>
+                            <field name="transaksi_pos_id"/>
+                            <field name="jenis"/>
+                        </group>
+                        <group>
+                            <field name="nilai_sumber"/>
+                            <field name="nilai_pembanding"/>
+                            <field name="selisih"/>
+                            <field name="petugas_terakhir_id"/>
+                            <field name="catatan_sistem_id"/>
+                        </group>
+                    </group>
+                    <group string="Uraian Selisih">
+                        <field name="uraian" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Ringkasan Perbandingan POS vs Stok">
+                        <field name="ringkasan_perbandingan" nolabel="1" colspan="2"/>
+                    </group>
+                    <notebook>
+                        <page string="Riwayat Tindak Lanjut">
+                            <field name="tindak_lanjut_ids" readonly="1">
+                                <tree create="false" edit="false" delete="false">
+                                    <field name="waktu"/>
+                                    <field name="pengguna_id"/>
+                                    <field name="penyebab"/>
+                                    <field name="tindakan"/>
+                                    <field name="detail_dokumen_id"/>
+                                    <field name="status_sesudah"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_temuan_selisih_search" model="ir.ui.view">
+        <field name="name">bakeslane.temuan.selisih.search</field>
+        <field name="model">bakeslane.temuan.selisih</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="kode"/>
+                <field name="item_id"/>
+                <field name="lokasi_id"/>
+                <field name="transaksi_pos_id"/>
+                <field name="jenis"/>
+                <field name="status"/>
+                <field name="waktu_acuan"/>
+                <filter name="status_open" string="Belum Ditangani" domain="[('status', 'in', ('open', 'unresolved'))]"/>
+                <filter name="status_in_progress" string="Dalam Pemeriksaan" domain="[('status', '=', 'in_progress')]"/>
+                <filter name="status_resolved" string="Selesai" domain="[('status', '=', 'resolved')]"/>
+                <filter name="periode_acuan" string="Waktu Acuan" date="waktu_acuan"/>
+                <separator/>
+                <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                <filter name="group_item" string="Item" context="{'group_by': 'item_id'}"/>
+                <filter name="group_lokasi" string="Lokasi" context="{'group_by': 'lokasi_id'}"/>
+                <filter name="group_jenis" string="Jenis Selisih" context="{'group_by': 'jenis'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_temuan_selisih" model="ir.actions.act_window">
+        <field name="name">Selisih Rekonsiliasi</field>
+        <field name="res_model">bakeslane.temuan.selisih</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_temuan_selisih_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada temuan selisih rekonsiliasi POS.</p>
+        </field>
+    </record>
+
+    <record id="view_pos_followup_wizard_form" model="ir.ui.view">
+        <field name="name">bakeslane.pos.followup.wizard.form</field>
+        <field name="model">bakeslane.pos.followup.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Tindak Lanjut Selisih Rekonsiliasi">
+                <group>
+                    <field name="temuan_id" readonly="1"/>
+                    <field name="status_sesudah"/>
+                    <field name="detail_dokumen_id" options="{'no_create': True}"/>
+                </group>
+                <group>
+                    <field name="penyebab"/>
+                    <field name="tindakan"/>
+                </group>
+                <footer>
+                    <button name="action_simpan" type="object" string="Simpan Tindak Lanjut" class="oe_highlight"/>
+                    <button string="Batal" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

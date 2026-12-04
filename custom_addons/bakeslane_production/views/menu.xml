@@ -1,0 +1,7 @@
+<odoo>
+  <menuitem id="menu_production" name="Produksi" parent="bakeslane_contracts.menu_root" sequence="40" groups="bakeslane_contracts.group_staff,bakeslane_contracts.group_admin"/>
+  <menuitem id="menu_batch" name="Batch Produksi" parent="menu_production" action="action_batch" sequence="10"/>
+  <menuitem id="menu_plan" name="Rencana Produksi Harian" parent="menu_production" action="action_plan" sequence="20"/>
+  <menuitem id="menu_reject" name="Produk Reject" parent="menu_production" action="action_reject" sequence="30"/>
+  <menuitem id="menu_movement" name="Mutasi Stok" parent="menu_production" action="action_movement" sequence="40"/>
+</odoo>

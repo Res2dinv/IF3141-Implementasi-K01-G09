@@ -1,0 +1,3 @@
+<odoo>
+    <menuitem id="menu_root" name="Bakeslane" sequence="10"/>
+</odoo>

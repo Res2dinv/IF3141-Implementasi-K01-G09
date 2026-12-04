@@ -1,0 +1,20 @@
+{
+    'name': 'Bakeslane Planning',
+    'summary': 'F-11 Peramalan penjualan, F-12 Rencana produksi dan kebutuhan bahan',
+    'description': 'Lihat README.md di folder addon.',
+    'version': '17.0.2.0.0',
+    'license': 'LGPL-3',
+    'author': 'IF3141 K01 G09',
+    'depends': ['bakeslane_analytics', 'bakeslane_inventory', 'bakeslane_production'],
+    'data': [
+        'security/ir.model.access.csv',
+        'views/kalender_views.xml',
+        'views/ramalan_views.xml',
+        'views/proporsi_views.xml',
+        'views/rencana_views.xml',
+        'views/menu.xml',
+    ],
+    'installable': True,
+    'auto_install': False,
+    'application': False,
+}

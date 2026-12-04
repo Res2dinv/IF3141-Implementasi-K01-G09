@@ -1,0 +1,14 @@
+<odoo>
+    <record id="audit_admin_rule" model="ir.rule">
+        <field name="name">Audit operasional Admin</field>
+        <field name="model_id" ref="bakeslane_contracts.model_bakeslane_catatan_sistem"/>
+        <field name="groups" eval="[(4, ref('bakeslane_contracts.group_admin'))]"/>
+        <field name="domain_force">[('jenis', '=', 'audit')]</field>
+    </record>
+    <record id="audit_developer_rule" model="ir.rule">
+        <field name="name">Audit teknis Developer</field>
+        <field name="model_id" ref="bakeslane_contracts.model_bakeslane_catatan_sistem"/>
+        <field name="groups" eval="[(4, ref('bakeslane_contracts.group_developer'))]"/>
+        <field name="domain_force">[('jenis', '=', 'audit'), ('scope', '=', 'technical')]</field>
+    </record>
+</odoo>

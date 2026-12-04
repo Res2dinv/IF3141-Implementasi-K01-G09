@@ -1,0 +1,14 @@
+<odoo noupdate="1">
+    <record id="sequence_temuan_selisih" model="ir.sequence">
+        <field name="name">Temuan Selisih Rekonsiliasi POS</field>
+        <field name="code">bakeslane.temuan.selisih</field>
+        <field name="prefix">REK/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="sequence_pos_sync" model="ir.sequence">
+        <field name="name">Impor &amp; Sinkronisasi POS</field>
+        <field name="code">bakeslane.pos.sync</field>
+        <field name="prefix">IMP-POS/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>

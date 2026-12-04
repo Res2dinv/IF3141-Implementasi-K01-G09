@@ -1,0 +1,295 @@
+<odoo>
+  <!-- ===================== L-19 Laporan (ST-4) =====================
+       Ekspor memakai fitur bawaan Odoo: tombol unduh XLSX pada pivot dan Export (CSV/XLSX) pada list. -->
+
+  <!-- Inventaris: jurnal mutasi (saldo = Σ jumlah_bertanda) -->
+  <record id="view_laporan_inventaris_pivot" model="ir.ui.view">
+    <field name="name">bakeslane.laporan.inventaris.pivot</field>
+    <field name="model">bakeslane.baris.mutasi</field>
+    <field name="priority">90</field>
+    <field name="arch" type="xml">
+      <pivot string="Laporan Inventaris">
+        <field name="item_id" type="row"/>
+        <field name="lokasi_id" type="col"/>
+        <field name="jumlah_bertanda" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+  <record id="view_laporan_inventaris_list" model="ir.ui.view">
+    <field name="name">bakeslane.laporan.inventaris.list</field>
+    <field name="model">bakeslane.baris.mutasi</field>
+    <field name="priority">90</field>
+    <field name="arch" type="xml">
+      <tree string="Laporan Inventaris" create="0" edit="0" delete="0">
+        <field name="waktu_kejadian"/>
+        <field name="item_id"/>
+        <field name="lokasi_id"/>
+        <field name="lot_id" optional="hide"/>
+        <field name="jumlah_bertanda" sum="Total"/>
+        <field name="posting_id" optional="hide"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_laporan_inventaris_search" model="ir.ui.view">
+    <field name="name">bakeslane.laporan.inventaris.search</field>
+    <field name="model">bakeslane.baris.mutasi</field>
+    <field name="priority">90</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="item_id"/>
+        <field name="lokasi_id"/>
+        <filter name="periode" string="Periode" date="waktu_kejadian"/>
+        <group>
+          <filter name="by_item" string="Item" context="{'group_by': 'item_id'}"/>
+          <filter name="by_lokasi" string="Lokasi" context="{'group_by': 'lokasi_id'}"/>
+          <filter name="by_hari" string="Tanggal" context="{'group_by': 'waktu_kejadian:day'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="action_laporan_inventaris" model="ir.actions.act_window">
+    <field name="name">Laporan Inventaris</field>
+    <field name="res_model">bakeslane.baris.mutasi</field>
+    <field name="view_mode">pivot,tree</field>
+    <field name="context">{'create': False}</field>
+    <field name="search_view_id" ref="view_laporan_inventaris_search"/>
+    <field name="view_ids" eval="[(5, 0, 0),
+        (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_laporan_inventaris_pivot')}),
+        (0, 0, {'view_mode': 'tree', 'view_id': ref('view_laporan_inventaris_list')})]"/>
+  </record>
+
+  <!-- Penjualan: aksi dinamis karena bergantung pada field KW-6 -->
+  <record id="action_laporan_penjualan" model="ir.actions.server">
+    <field name="name">Laporan Penjualan</field>
+    <field name="model_id" ref="model_bakeslane_analytics_ringkasan_wizard"/>
+    <field name="state">code</field>
+    <field name="code">action = env['bakeslane.analytics.aksi'].action_laporan_penjualan()</field>
+  </record>
+
+  <!-- Produksi -->
+  <record id="view_laporan_produksi_pivot" model="ir.ui.view">
+    <field name="name">bakeslane.laporan.produksi.pivot</field>
+    <field name="model">bakeslane.batch.produksi</field>
+    <field name="priority">90</field>
+    <field name="arch" type="xml">
+      <pivot string="Laporan Produksi">
+        <field name="item_id" type="row"/>
+        <field name="waktu_mulai" interval="month" type="col"/>
+        <field name="total_hasil" type="measure"/>
+        <field name="lolos_awal" type="measure"/>
+        <field name="gagal_awal" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+  <record id="view_laporan_produksi_list" model="ir.ui.view">
+    <field name="name">bakeslane.laporan.produksi.list</field>
+    <field name="model">bakeslane.batch.produksi</field>
+    <field name="priority">90</field>
+    <field name="arch" type="xml">
+      <tree string="Laporan Produksi" create="0" edit="0" delete="0">
+        <field name="kode"/>
+        <field name="waktu_mulai"/>
+        <field name="item_id"/>
+        <field name="versi_resep"/>
+        <field name="total_hasil" sum="Total"/>
+        <field name="lolos_awal" sum="Total"/>
+        <field name="gagal_awal" sum="Total"/>
+        <field name="reject_label"/>
+      </tree>
+    </field>
+  </record>
+  <record id="action_laporan_produksi" model="ir.actions.act_window">
+    <field name="name">Laporan Produksi</field>
+    <field name="res_model">bakeslane.batch.produksi</field>
+    <field name="view_mode">pivot,tree</field>
+    <field name="domain">[('status', '=', 'posted')]</field>
+    <field name="context">{'create': False}</field>
+    <field name="view_ids" eval="[(5, 0, 0),
+        (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_laporan_produksi_pivot')}),
+        (0, 0, {'view_mode': 'tree', 'view_id': ref('view_laporan_produksi_list')})]"/>
+    <field name="help" type="html">
+      <p>Reject rate per kelompok dihitung sebagai Σ gagal awal ÷ Σ total hasil; jangan merata-ratakan persentase per batch.</p>
+    </field>
+  </record>
+
+  <!-- Reject -->
+  <record id="view_laporan_reject_pivot" model="ir.ui.view">
+    <field name="name">bakeslane.laporan.reject.pivot</field>
+    <field name="model">bakeslane.catatan.reject</field>
+    <field name="priority">90</field>
+    <field name="arch" type="xml">
+      <pivot string="Laporan Reject">
+        <field name="kategori" type="row"/>
+        <field name="tahap" type="col"/>
+        <field name="jumlah_dasar" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+  <record id="view_laporan_reject_graph" model="ir.ui.view">
+    <field name="name">bakeslane.laporan.reject.graph</field>
+    <field name="model">bakeslane.catatan.reject</field>
+    <field name="priority">90</field>
+    <field name="arch" type="xml">
+      <graph string="Reject per Bulan" type="bar">
+        <field name="waktu" interval="month"/>
+        <field name="tahap"/>
+        <field name="jumlah_dasar" type="measure"/>
+      </graph>
+    </field>
+  </record>
+  <record id="action_laporan_reject" model="ir.actions.act_window">
+    <field name="name">Laporan Reject</field>
+    <field name="res_model">bakeslane.catatan.reject</field>
+    <field name="view_mode">pivot,graph,tree</field>
+    <field name="domain">[('status', '=', 'confirmed')]</field>
+    <field name="context">{'create': False}</field>
+    <field name="view_ids" eval="[(5, 0, 0),
+        (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_laporan_reject_pivot')}),
+        (0, 0, {'view_mode': 'graph', 'view_id': ref('view_laporan_reject_graph')}),
+        (0, 0, {'view_mode': 'tree', 'view_id': ref('bakeslane_production.view_reject_list')})]"/>
+  </record>
+
+  <!-- Rekomendasi: detail rencana dan kebutuhan bahan -->
+  <record id="view_laporan_rekomendasi_list" model="ir.ui.view">
+    <field name="name">bakeslane.laporan.rekomendasi.list</field>
+    <field name="model">bakeslane.detail.rencana</field>
+    <field name="priority">90</field>
+    <field name="arch" type="xml">
+      <tree string="Laporan Rekomendasi Produksi" create="0" edit="0" delete="0">
+        <field name="rencana_id"/>
+        <field name="item_id"/>
+        <field name="ramalan_produk"/>
+        <field name="stok_layak_snapshot"/>
+        <field name="reject_rate_snapshot"/>
+        <field name="jumlah_usulan" sum="Total"/>
+        <field name="jumlah_final" sum="Total"/>
+        <field name="status_usulan"/>
+        <field name="alasan" optional="show"/>
+      </tree>
+    </field>
+  </record>
+  <record id="action_laporan_rekomendasi" model="ir.actions.act_window">
+    <field name="name">Laporan Rekomendasi Produksi</field>
+    <field name="res_model">bakeslane.detail.rencana</field>
+    <field name="view_mode">tree</field>
+    <field name="context">{'create': False}</field>
+    <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'tree', 'view_id': ref('view_laporan_rekomendasi_list')})]"/>
+  </record>
+
+  <record id="view_laporan_kebutuhan_list" model="ir.ui.view">
+    <field name="name">bakeslane.laporan.kebutuhan.list</field>
+    <field name="model">bakeslane.kebutuhan.bahan</field>
+    <field name="priority">90</field>
+    <field name="arch" type="xml">
+      <tree string="Laporan Kebutuhan Bahan" create="0" edit="0" delete="0" decoration-danger="status == 'kurang'">
+        <field name="rencana_id"/>
+        <field name="item_id"/>
+        <field name="kebutuhan_total"/>
+        <field name="stok_layak_snapshot"/>
+        <field name="kekurangan" sum="Total"/>
+        <field name="satuan_id"/>
+        <field name="status"/>
+        <field name="dihitung_pada" optional="show"/>
+      </tree>
+    </field>
+  </record>
+  <record id="action_laporan_kebutuhan" model="ir.actions.act_window">
+    <field name="name">Laporan Kebutuhan Bahan</field>
+    <field name="res_model">bakeslane.kebutuhan.bahan</field>
+    <field name="view_mode">tree</field>
+    <field name="context">{'create': False}</field>
+    <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'tree', 'view_id': ref('view_laporan_kebutuhan_list')})]"/>
+  </record>
+
+  <!-- Ringkasan kinerja dan Ringkasan Investor -->
+  <record id="view_kinerja_baris_list" model="ir.ui.view">
+    <field name="name">bakeslane.analytics.kinerja.baris.list</field>
+    <field name="model">bakeslane.analytics.kinerja.baris</field>
+    <field name="arch" type="xml">
+      <tree string="Ringkasan Kinerja" create="0" edit="0" delete="0">
+        <field name="bulan_label"/>
+        <field name="qty_penjualan" sum="Total"/>
+        <field name="nilai_penjualan" sum="Total"/>
+        <field name="total_produksi" sum="Total"/>
+        <field name="gagal_awal" sum="Total"/>
+        <field name="reject_rate"/>
+        <field name="reject_persediaan" sum="Total"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_kinerja_baris_investor_list" model="ir.ui.view">
+    <field name="name">bakeslane.analytics.kinerja.baris.investor.list</field>
+    <field name="model">bakeslane.analytics.kinerja.baris</field>
+    <field name="priority">20</field>
+    <field name="arch" type="xml">
+      <tree string="Ringkasan Investor" create="0" edit="0" delete="0">
+        <field name="bulan_label"/>
+        <field name="qty_penjualan" sum="Total"/>
+        <field name="nilai_penjualan" sum="Total"/>
+        <field name="total_produksi" sum="Total"/>
+        <field name="reject_rate"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_kinerja_wizard_form" model="ir.ui.view">
+    <field name="name">bakeslane.analytics.kinerja.wizard.form</field>
+    <field name="model">bakeslane.analytics.kinerja.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Ringkasan Kinerja">
+        <header>
+          <button name="action_tampilkan" type="object" string="Pratinjau" class="btn-primary"/>
+          <button name="action_tabel_ekspor" type="object" string="Buka Tabel untuk Ekspor" invisible="not sudah_dihitung"/>
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1 invisible="mode != 'investor'">Ringkasan Investor</h1>
+            <h1 invisible="mode == 'investor'">Ringkasan Kinerja</h1>
+          </div>
+          <field name="sudah_dihitung" invisible="1"/>
+          <group>
+            <group string="Parameter">
+              <field name="mode" readonly="1"/>
+              <field name="tanggal_mulai"/>
+              <field name="tanggal_akhir"/>
+            </group>
+            <group string="Informasi Pembaruan" invisible="not sudah_dihitung">
+              <field name="info_sinkronisasi"/>
+              <field name="catatan" invisible="not catatan"/>
+            </group>
+          </group>
+          <div class="alert alert-info" role="status" invisible="mode != 'investor'">
+            Ringkasan Investor hanya berisi angka agregat bulanan, tanpa rincian transaksi, pengguna, atau penyuplai.
+            Unduh lewat <b>Buka Tabel untuk Ekspor</b> → pilih baris → Export, lalu bagikan di luar sistem.
+          </div>
+          <field name="baris_ids" invisible="not sudah_dihitung">
+            <tree create="0" delete="0">
+              <field name="bulan_label"/>
+              <field name="qty_penjualan" sum="Total"/>
+              <field name="nilai_penjualan" sum="Total"/>
+              <field name="total_produksi" sum="Total"/>
+              <field name="gagal_awal" sum="Total" column_invisible="parent.mode == 'investor'"/>
+              <field name="reject_rate_label"/>
+              <field name="reject_persediaan" sum="Total" column_invisible="parent.mode == 'investor'"/>
+            </tree>
+          </field>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_ringkasan_kinerja" model="ir.actions.act_window">
+    <field name="name">Ringkasan Kinerja</field>
+    <field name="res_model">bakeslane.analytics.kinerja.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">current</field>
+    <field name="context">{'default_mode': 'internal'}</field>
+  </record>
+  <record id="action_ringkasan_investor" model="ir.actions.act_window">
+    <field name="name">Ringkasan Investor</field>
+    <field name="res_model">bakeslane.analytics.kinerja.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">current</field>
+    <field name="context">{'default_mode': 'investor'}</field>
+  </record>
+</odoo>

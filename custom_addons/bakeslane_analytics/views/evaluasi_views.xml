@@ -1,0 +1,157 @@
+<odoo>
+  <!-- ===================== L-17 Evaluasi Akurasi ===================== -->
+  <record id="view_detail_evaluasi_list" model="ir.ui.view">
+    <field name="name">bakeslane.detail.evaluasi.list</field>
+    <field name="model">bakeslane.detail.evaluasi</field>
+    <field name="arch" type="xml">
+      <tree string="Ramalan vs Aktual" create="0" edit="0" delete="0" decoration-muted="not lengkap">
+        <field name="tanggal_target"/>
+        <field name="kelompok_id"/>
+        <field name="ramalan_snapshot"/>
+        <field name="aktual_snapshot"/>
+        <field name="galat_absolut"/>
+        <field name="galat_persen"/>
+        <field name="lengkap"/>
+        <field name="catatan"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_detail_evaluasi_pivot" model="ir.ui.view">
+    <field name="name">bakeslane.detail.evaluasi.pivot</field>
+    <field name="model">bakeslane.detail.evaluasi</field>
+    <field name="arch" type="xml">
+      <pivot string="Galat per Kelompok">
+        <field name="kelompok_id" type="row"/>
+        <field name="tanggal_target" interval="month" type="col"/>
+        <field name="galat_absolut" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+
+  <record id="view_detail_evaluasi_graph" model="ir.ui.view">
+    <field name="name">bakeslane.detail.evaluasi.graph</field>
+    <field name="model">bakeslane.detail.evaluasi</field>
+    <field name="arch" type="xml">
+      <graph string="Ramalan vs Aktual" type="line">
+        <field name="tanggal_target" interval="day"/>
+        <field name="aktual_snapshot" type="measure"/>
+        <field name="ramalan_snapshot" type="measure"/>
+      </graph>
+    </field>
+  </record>
+
+  <record id="view_detail_evaluasi_search" model="ir.ui.view">
+    <field name="name">bakeslane.detail.evaluasi.search</field>
+    <field name="model">bakeslane.detail.evaluasi</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="kelompok_id"/>
+        <filter name="lengkap" string="Pasangan Lengkap" domain="[('lengkap', '=', True)]"/>
+        <filter name="tidak_lengkap" string="Tidak Lengkap" domain="[('lengkap', '=', False)]"/>
+        <separator/>
+        <filter name="periode" string="Tanggal" date="tanggal_target"/>
+        <group>
+          <filter name="by_kelompok" string="Kelompok" context="{'group_by': 'kelompok_id'}"/>
+          <filter name="by_tanggal" string="Tanggal" context="{'group_by': 'tanggal_target:day'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_detail_evaluasi" model="ir.actions.act_window">
+    <field name="name">Perbandingan Ramalan vs Aktual</field>
+    <field name="res_model">bakeslane.detail.evaluasi</field>
+    <field name="view_mode">tree,pivot,graph</field>
+    <field name="context">{'search_default_lengkap': 1}</field>
+    <field name="view_ids" eval="[(5, 0, 0),
+        (0, 0, {'view_mode': 'tree', 'view_id': ref('view_detail_evaluasi_list')}),
+        (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_detail_evaluasi_pivot')}),
+        (0, 0, {'view_mode': 'graph', 'view_id': ref('view_detail_evaluasi_graph')})]"/>
+    <field name="search_view_id" ref="view_detail_evaluasi_search"/>
+    <field name="help" type="html">
+      <p>Rata-rata galat absolut pasangan lengkap per kelompok = MAE kelompok tersebut.</p>
+    </field>
+  </record>
+
+  <record id="view_evaluasi_wizard_form" model="ir.ui.view">
+    <field name="name">bakeslane.analytics.evaluasi.wizard.form</field>
+    <field name="model">bakeslane.analytics.evaluasi.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Evaluasi Akurasi Peramalan">
+        <header>
+          <button name="action_evaluasi" type="object" string="Jalankan Evaluasi" class="btn-primary"/>
+          <button name="action_buka_detail" type="object" string="Analisis Pivot" invisible="not sudah_dihitung"/>
+        </header>
+        <sheet>
+          <div class="oe_title"><h1>Evaluasi Akurasi Peramalan</h1></div>
+          <field name="sudah_dihitung" invisible="1"/>
+          <group>
+            <group string="Parameter">
+              <field name="bulan_target"/>
+              <field name="n"/>
+            </group>
+            <group string="Hasil" invisible="not sudah_dihitung">
+              <field name="periode"/>
+              <field name="mape_label" class="fw-bold"/>
+              <field name="mae_label" class="fw-bold"/>
+              <field name="status_evaluasi"/>
+            </group>
+          </group>
+          <div class="alert alert-info" role="status" invisible="sudah_dihitung">
+            MAE dihitung atas semua pasangan lengkap. MAPE hanya atas pasangan dengan aktual lebih dari 0; pasangan
+            beraktual 0 dilaporkan sebagai pengecualian. Ramalan hanya memakai data sebelum tanggal yang dievaluasi.
+          </div>
+          <group invisible="not sudah_dihitung">
+            <group string="Jumlah Observasi">
+              <field name="pasangan_lengkap"/>
+              <field name="pengecualian_nol"/>
+              <field name="data_tidak_lengkap"/>
+            </group>
+            <group string="Keterbatasan">
+              <field name="keterbatasan" nolabel="1" colspan="2"/>
+            </group>
+          </group>
+          <field name="detail_ids" invisible="not sudah_dihitung"
+                 context="{'tree_view_ref': 'bakeslane_analytics.view_detail_evaluasi_list'}"/>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_evaluasi_akurasi" model="ir.actions.act_window">
+    <field name="name">Evaluasi Akurasi</field>
+    <field name="res_model">bakeslane.analytics.evaluasi.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">current</field>
+  </record>
+
+  <!-- Riwayat evaluasi tersimpan (catatan sistem jenis evaluasi_ramalan) -->
+  <record id="view_catatan_evaluasi_list" model="ir.ui.view">
+    <field name="name">bakeslane.catatan.sistem.evaluasi.list</field>
+    <field name="model">bakeslane.catatan.sistem</field>
+    <field name="priority">90</field>
+    <field name="arch" type="xml">
+      <tree string="Riwayat Evaluasi" create="0" edit="0" delete="0">
+        <field name="bulan_target" string="Bulan"/>
+        <field name="mulai" string="Dijalankan"/>
+        <field name="pengguna_id" string="Oleh"/>
+        <field name="mape_label"/>
+        <field name="mae_label"/>
+        <field name="pasangan_lengkap"/>
+        <field name="pengecualian_nol"/>
+        <field name="data_tidak_lengkap"/>
+        <field name="status"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="action_riwayat_evaluasi" model="ir.actions.act_window">
+    <field name="name">Riwayat Evaluasi</field>
+    <field name="res_model">bakeslane.catatan.sistem</field>
+    <field name="view_mode">tree</field>
+    <field name="domain">[('jenis', '=', 'evaluasi_ramalan')]</field>
+    <field name="context">{'create': False}</field>
+    <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'tree', 'view_id': ref('view_catatan_evaluasi_list')})]"/>
+  </record>
+</odoo>
