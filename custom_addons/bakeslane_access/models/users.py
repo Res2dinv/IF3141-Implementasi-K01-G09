@@ -26,6 +26,9 @@ class Users(models.Model):
         now = fields.Datetime.now()
         assignments = self.env["bakeslane.pengguna.peran"].sudo()
         for user in self:
+            if not user.active:
+                user.bakeslane_peran_label = "Akun nonaktif"
+                continue
             roles = assignments.search([("user_id", "=", user.id), ("dibatalkan", "=", False),
                                        ("mulai", "<=", now), "|", ("selesai", "=", False), ("selesai", ">", now)])
             user.bakeslane_peran_label = ", ".join(roles.mapped("group_id.name")) or "Belum ada peran aktif"
