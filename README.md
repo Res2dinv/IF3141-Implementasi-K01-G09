@@ -1,27 +1,111 @@
-# Bakeslane — IF3141 K01 G09
+# Sistem Informasi Bakeslane
 
-Bakeslane berjalan dengan Odoo 17 dan PostgreSQL 16 melalui Docker. Sembilan modul Bakeslane berada di `custom_addons/`.
+| Identitas | Keterangan |
+|---|---|
+| Nama kelompok | Kelompok 09 |
+| Nomor kelompok | G09 |
+| Nomor kelas | K01 |
+| Mata kuliah | IF3141 Sistem Informasi |
+| Perusahaan | Bakeslane |
+
+| NIM | Anggota |
+|---|---|
+| 13524025 | Moh. Hafizh Irham Perdana |
+| 13524052 | Raynard Fausta |
+| 13524094 | Ishaq Irfan Farizal |
+| 13524133 | Muhammad Daffa Arrizki Yanma |
+| 13524139 | Azri Arzaq Pohan |
+| 13524145 | Dzakwan Muhammad Khairan Putra Purnama |
+
+## Deskripsi sistem
+
+Sistem Informasi Bakeslane mendukung kegiatan operasional Bakeslane, perusahaan kuliner yang berfokus pada produk cheesecake. Sistem mencatat penerimaan bahan baku, perpindahan dan penyesuaian stok, penggunaan bahan dalam produksi, serta produk reject. Admin/Supervisor dapat mengimpor transaksi Majoo POS dari berkas CSV atau JSON, memeriksa selisih stok, dan mencatat tindak lanjut rekonsiliasi.
+
+Data penjualan dan persediaan digunakan untuk melihat tren, meramalkan permintaan, menyusun rencana produksi, serta menghitung kebutuhan bahan. Sistem juga menyediakan evaluasi akurasi ramalan, laporan operasional, dan pencatatan ulasan pelanggan. Hak akses disesuaikan dengan peran pengguna. Implementasi berjalan dengan Odoo 17 dan PostgreSQL 16 melalui Docker, dengan sembilan modul Bakeslane di `custom_addons/`.
 
 ## Prasyarat
 
-- Docker (Docker Desktop di Windows/Mac) dan Git
-- Python 3.11 — opsional, hanya untuk lint/IDE (bukan untuk menjalankan Odoo)
+- Docker yang sedang berjalan, dengan Docker Compose v2 atau lebih baru
+- Git untuk mengunduh repositori
+- Python 3.11 jika ingin menjalankan lint
 
-## Menjalankan Bakeslane
+## Cara menjalankan sistem
 
-1. Salin `.env.example` ke `.env` dan ubah `POSTGRES_PASSWORD`. Nilai bawaan `ODOO_DB_NAME` adalah `odoo_app`.
-2. Untuk database baru, instal modul Bakeslane satu kali.
+1. **Siapkan konfigurasi.** Buka terminal di direktori repositori `IF3141-Implementasi-K01-G09`. Salin `.env.example` ke `.env`, lalu isi `POSTGRES_PASSWORD` untuk PostgreSQL lokal. Untuk penyiapan demo baru, gunakan nama database yang belum dipakai pada `ODOO_DB_NAME`. Nilai bawaan adalah `odoo_app`.
+
+   ```sh
+   docker compose config --quiet
+   ```
+
+   **Hasil yang diharapkan.** Terminal kembali ke prompt tanpa menampilkan pesan galat.
+
+   ![Terminal kembali ke prompt setelah pemeriksaan konfigurasi Docker Compose](docs/setup/01-konfigurasi.png)
+
+2. **Inisialisasi database dan jalankan Odoo.** Untuk database baru, jalankan perintah instalasi berikut satu kali. Jika `ODOO_DB_NAME` diubah, ganti `odoo_app` setelah opsi `-d` dengan nama yang sama.
 
    ```sh
    docker compose run --rm web odoo -d odoo_app -i bakeslane_contracts,bakeslane_audit,bakeslane_access,bakeslane_notifications,bakeslane_inventory,bakeslane_production,bakeslane_pos,bakeslane_analytics,bakeslane_planning --stop-after-init --without-demo=all
-   docker compose up -d
    ```
 
-3. Buka <http://localhost:8069/web/login> dan masuk dengan akun awal Odoo (`admin` / `admin`). Ganti password akun awal, lalu buka **Bakeslane → Penyiapan Admin Bakeslane** untuk membuat akun admin Bakeslane. Keluar dan masuk kembali dengan akun baru.
+   Setelah instalasi selesai, jalankan layanan. Untuk database yang sudah diinisialisasi, mulai dari perintah di bawah ini.
 
-Gunakan nama database dari `.env` dalam perintah instalasi jika telah mengubah `ODOO_DB_NAME`. Instalasi Bakeslane menggunakan database baru.
+   ```sh
+   docker compose up -d
+   docker compose ps
+   ```
 
-## Commands
+   **Hasil yang diharapkan.** Log instalasi menampilkan `Modules loaded` dan `Registry loaded`. Layanan `db` berstatus `healthy` dan layanan `web` berstatus `Up`. Tangkapan layar menggunakan port host `18069` untuk pengujian. Port bawaan adalah `8069`.
+
+   ![Status PostgreSQL dan Odoo serta log pemuatan modul](docs/setup/02-docker.png)
+
+3. **Masuk sebagai administrator Odoo.** Kunjungi <http://localhost:8069/web/login>. Jika `ODOO_PORT` diubah, gunakan port dari `.env`. Pada database baru, masuk dengan username `admin` dan password `admin`. Dari menu pengguna, buka **Preferences → Account Security → Change password** untuk mengganti password akun awal.
+
+   **Hasil yang diharapkan.** Halaman masuk menerima kredensial administrator. Setelah masuk, administrator dapat membuka **Bakeslane → Penyiapan Admin Bakeslane**.
+
+   ![Halaman masuk Bakeslane](docs/setup/03-login.png)
+
+   ![Formulir Penyiapan Admin Bakeslane yang dapat dibuka setelah masuk sebagai administrator Odoo](docs/setup/03-penyiapan-admin.png)
+
+4. **Buat akun Admin/Supervisor.** Buka **Bakeslane → Penyiapan Admin Bakeslane**. Isi nama, email, username, password, dan konfirmasi password sesuai tabel akun demo. Pilih **Simpan**, lalu **Keluar dan Masuk**. Masuk kembali sebagai `admin.demo`.
+
+   **Hasil yang diharapkan.** Sistem menampilkan pesan **Admin Bakeslane berhasil dibuat**. Setelah masuk sebagai `admin.demo`, buka **Bakeslane → Akun dan Hak Akses**.
+
+   ![Konfirmasi pembuatan akun Admin Bakeslane](docs/setup/04-admin-dibuat.png)
+
+   ![Menu Akun dan Hak Akses setelah masuk sebagai Admin Bakeslane](docs/setup/04-menu-admin.png)
+
+5. **Buat dan uji akun demo untuk peran lain.** Sebagai `admin.demo`, buka **Bakeslane → Akun dan Hak Akses → Tambah Akun**. Buat satu akun untuk setiap peran yang tersisa pada tabel. Isi nama, email, username, peran, password, dan konfirmasi password. Kosongkan tanggal mulai dan berakhir agar peran langsung aktif. Setelah setiap penyimpanan, pilih **Kembali ke Bakeslane**. Setelah ketiga akun dibuat, keluar dan masuk bergantian dengan tiap akun, lalu buka menu uji pada tabel.
+
+   **Hasil yang diharapkan.** Sistem menampilkan **Akun berhasil dibuat** setiap kali akun disimpan. **Bakeslane → Akun dan Hak Akses → Daftar Akun** menampilkan keempat akun demo dengan peran aktifnya. Ketiga akun baru dapat masuk dan membuka menu uji sesuai perannya. Grafik dan daftar dapat masih kosong pada database baru.
+
+   ![Konfirmasi pembuatan akun peran demo](docs/setup/05-akun-dibuat.png)
+
+   ![Daftar akun demo dengan keempat peran aktif](docs/setup/04-daftar-akun.png)
+
+   **Owner / CEO · Tren Penjualan**
+
+   ![Dasbor Tren Penjualan setelah masuk sebagai Owner atau CEO](docs/setup/06-owner.png)
+
+   **Staf Dapur · Batch Produksi**
+
+   ![Daftar Batch Produksi setelah masuk sebagai Staf Dapur](docs/setup/07-staf.png)
+
+   **Pengembang Eksternal · Aktivitas dan Galat**
+
+   ![Halaman penelusuran log setelah masuk sebagai Pengembang Eksternal](docs/setup/08-pengembang.png)
+
+### Kredensial akun demo lokal
+
+Gunakan kredensial berikut saat membuat akun pada langkah 4–5 dan saat menguji akses. Akun ini dibuat khusus untuk database demo lokal. Jalur menu uji dimulai dari aplikasi **Bakeslane**.
+
+| Peran | Username | Email demo | Password | Menu uji |
+|---|---|---|---|---|
+| Admin / Supervisor | `admin.demo` | `admin.demo@example.invalid` | `BakeslaneDemo09!` | Akun dan Hak Akses |
+| Owner / CEO | `owner.demo` | `owner.demo@example.invalid` | `BakeslaneDemo09!` | Dashboard → Tren Penjualan |
+| Staf Dapur | `staff.demo` | `staff.demo@example.invalid` | `BakeslaneDemo09!` | Produksi → Batch Produksi |
+| Pengembang Eksternal | `developer.demo` | `developer.demo@example.invalid` | `BakeslaneDemo09!` | Aktivitas dan Galat |
+
+## Perintah Docker
 
 | Keperluan | Perintah |
 |---|---|
@@ -30,9 +114,8 @@ Gunakan nama database dari `.env` dalam perintah instalasi jika telah mengubah `
 | Berhenti (data tetap) | `docker compose down` |
 | Berhenti dan **MENGHAPUS data** | `docker compose down -v` |
 | Setelah mengubah Python | `docker compose restart web` |
-| Install modul | `docker compose run --rm web odoo -d odoo_app -i starter_cats --stop-after-init` |
-| Upgrade modul | `docker compose run --rm web odoo -d odoo_app -u starter_cats --stop-after-init` |
-| Test modul | `docker compose run --rm web odoo -d odoo_test -i starter_cats --test-enable --test-tags /starter_cats --stop-after-init --without-demo=all` |
+| Upgrade modul | `docker compose run --rm web odoo -d odoo_app -u bakeslane_inventory --stop-after-init` |
+| Test modul | `docker compose run --rm web odoo -d odoo_test -i bakeslane_inventory --test-enable --test-tags /bakeslane_inventory --stop-after-init --without-demo=all` |
 | Backup database | `./scripts/export_db.sh` (Windows: `scripts\export_db.cmd`) |
 | Restore database | `./scripts/import_db.sh` (Windows: `scripts\import_db.cmd`) |
 
@@ -58,12 +141,11 @@ Catatan:
 | `dump/` | Hasil backup (di-ignore git) |
 | `scripts/` | Skrip backup/restore (`.sh` dan `.cmd`) |
 | `docs/` | Daftar bab guide |
-| `DATA.md` | Pemetaan data pribadi untuk sistem Anda |
 | `.env.example` | Contoh variabel lingkungan; salin ke `.env` |
 
 ## Contoh modul dari template
 
-Modul referensi `starter_cats` bersifat opsional. Contoh modul (domain kucing) berisi model dengan chatter, state machine dengan guard, constraint, group + ACL + record rule, view `<tree>`/form/search, data awal (`noupdate`), data demo, dan test. Pasang dengan perintah **Install modul** di atas; bila modul belum muncul di **Apps**, pilih **Update Apps List**.
+Modul referensi `starter_cats` bersifat opsional. Contoh modul (domain kucing) berisi model dengan chatter, state machine dengan guard, constraint, group + ACL + record rule, view `<tree>`/form/search, data awal (`noupdate`), data demo, dan test.
 
 ## IDE dan lint
 
@@ -100,3 +182,7 @@ pylint --rcfile=.pylintrc custom_addons/starter_cats
 ## Keamanan: development vs deployment
 
 Konfigurasi di repository ini untuk development lokal: kredensial dari `.env`, database tidak membuka port ke host, dan `admin_passwd` (master password database manager) sengaja tidak diset. Untuk deployment, mulai dari `config/odoo.prod.conf.example` (set `admin_passwd`, `list_db = False`, `proxy_mode`, worker, batas memori) dan jangan memakai `--dev`.
+
+## Kesimpulan dan saran
+
+Bakeslane dapat menelusuri pergerakan stok, produksi, dan reject melalui satu sistem. Data penjualan hasil impor juga mendukung rekonsiliasi, peramalan, dan perencanaan bahan. Sebelum dipakai secara operasional, uji rekonsiliasi dengan ekspor transaksi yang disetujui Bakeslane dan verifikasi hasil perhitungan stok bersama Admin/Supervisor.
